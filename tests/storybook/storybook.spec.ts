@@ -1,4 +1,11 @@
-import { expect, request, test, type ConsoleMessage } from "@playwright/test";
+import {
+    expect,
+    request,
+    test,
+    type ConsoleMessage,
+    type Locator,
+    type Page,
+} from "@playwright/test";
 
 const rawBasePath =
     process.env["DEPLOY_BASE_PATH"] ?? "/ds-widget-showcase/storybook/";
@@ -114,12 +121,162 @@ const ADDITIONAL_WIDGET_STORY_NAMES: Readonly<
     "Widgets/Core/Diagnostics/Showcase Console": ["Action Error"],
 };
 
+interface CatalogOverviewPage {
+    readonly id: string;
+    readonly title: string;
+    readonly category: string;
+}
+
+const CATALOG_INTRODUCTION_ID = "introduction--docs";
+
+const CATALOG_OVERVIEW_PAGES: readonly CatalogOverviewPage[] = [
+    {
+        id: "components-overview--docs",
+        title: "Components Overview",
+        category: "Components",
+    },
+    {
+        id: "data-overview--docs",
+        title: "Data Overview",
+        category: "Data",
+    },
+    {
+        id: "disclosure-overview--docs",
+        title: "Disclosure Overview",
+        category: "Disclosure",
+    },
+    {
+        id: "forms-overview--docs",
+        title: "Forms Overview",
+        category: "Forms",
+    },
+    {
+        id: "layout-overview--docs",
+        title: "Layout Overview",
+        category: "Layout",
+    },
+    {
+        id: "overlays-overview--docs",
+        title: "Overlays Overview",
+        category: "Overlays",
+    },
+    {
+        id: "pickers-overview--docs",
+        title: "Pickers Overview",
+        category: "Pickers",
+    },
+    {
+        id: "tree-overview--docs",
+        title: "Tree Overview",
+        category: "Tree",
+    },
+    {
+        id: "widget-frame-overview--docs",
+        title: "Widget Frame Overview",
+        category: "Widget Frame",
+    },
+    {
+        id: "widget-kit-overview--docs",
+        title: "Widget Kit Overview",
+        category: "Widget Kit",
+    },
+    {
+        id: "widgets-overview--docs",
+        title: "Widgets Overview",
+        category: "Widgets",
+    },
+];
+
 interface StorybookIndex {
     readonly entries: Readonly<Record<string, StorybookEntry>>;
 }
 
 let stories: readonly StorybookEntry[] = [];
 let documentationEntries: readonly StorybookEntry[] = [];
+
+async function checkCatalogPage(
+    page: Page,
+    docsId: string,
+    waitForContent: () => Locator,
+    expectedLinks: readonly string[],
+    expectedCardCount: number | null,
+    failures: string[],
+): Promise<void> {
+    const errors: string[] = [];
+    const onPageError = (error: Error) =>
+        errors.push(`pageerror: ${error.message}`);
+    const onConsole = (message: ConsoleMessage) => {
+        if (message.type() === "error") {
+            errors.push(`console: ${message.text()}`);
+        }
+    };
+    page.on("pageerror", onPageError);
+    page.on("console", onConsole);
+    try {
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}iframe.html?id=${encodeURIComponent(docsId)}&viewMode=docs`,
+            { waitUntil: "load" },
+        );
+        await expect(waitForContent()).toBeVisible({ timeout: 30000 });
+        if (expectedCardCount !== null) {
+            await expect(page.locator(".sb-catalog-card")).toHaveCount(
+                expectedCardCount,
+                { timeout: 30000 },
+            );
+            await page.waitForFunction(
+                () => {
+                    const previews = Array.from(
+                        document.querySelectorAll(".sb-catalog-card__preview"),
+                    );
+                    return (
+                        previews.length > 0 &&
+                        previews.every((preview) => {
+                            const child = preview.firstElementChild;
+                            return (
+                                child instanceof HTMLElement &&
+                                child.getBoundingClientRect().height > 0
+                            );
+                        })
+                    );
+                },
+                undefined,
+                { timeout: 30000 },
+            );
+            const actualLinks = await page
+                .locator(".sb-catalog-card > a")
+                .evaluateAll((elements) =>
+                    elements
+                        .map((element) => element.getAttribute("href"))
+                        .filter((href): href is string => Boolean(href))
+                        .sort(),
+                );
+            expect(actualLinks).toEqual([...expectedLinks].sort());
+        } else {
+            const actualLinks = await page
+                .locator('a[href^="?path=/docs/"]')
+                .evaluateAll((elements) =>
+                    elements
+                        .map((element) => element.getAttribute("href"))
+                        .filter((href): href is string => Boolean(href)),
+                );
+            for (const link of expectedLinks) {
+                expect(actualLinks, `catalog page links to ${link}`).toContain(
+                    link,
+                );
+            }
+        }
+    } catch (error: unknown) {
+        failures.push(
+            `${docsId}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+    } finally {
+        page.off("pageerror", onPageError);
+        page.off("console", onConsole);
+    }
+    if (errors.length > 0) {
+        failures.push(`${docsId}: ${errors.join(" | ")}`);
+    }
+}
 
 test.describe("storybook deployment build", () => {
     test.beforeAll(async () => {
@@ -150,6 +307,26 @@ test.describe("storybook deployment build", () => {
             page.locator("iframe#storybook-preview-iframe"),
         ).toBeVisible({ timeout: 30000 });
         expect(pageErrors).toEqual([]);
+    });
+
+    test("catalog overview pages are indexed", () => {
+        expect(
+            documentationEntries.some(
+                (entry) =>
+                    entry.id === CATALOG_INTRODUCTION_ID &&
+                    entry.title === "Introduction",
+            ),
+            "Introduction catalog docs entry is indexed",
+        ).toBe(true);
+        for (const page of CATALOG_OVERVIEW_PAGES) {
+            expect(
+                documentationEntries.some(
+                    (entry) =>
+                        entry.id === page.id && entry.title === page.title,
+                ),
+                `${page.title} catalog docs entry is indexed`,
+            ).toBe(true);
+        }
     });
 
     test("widget stories and generated docs are indexed", () => {
@@ -321,6 +498,72 @@ test.describe("storybook deployment build", () => {
         );
         await expect(page.getByTestId("core-doc-viewer-pdf")).toBeVisible();
         expect(pageErrors).toEqual([]);
+    });
+
+    test("catalog overview pages render live galleries with complete links", async ({
+        browser,
+    }) => {
+        test.setTimeout(600000);
+        const context = await browser.newContext({
+            viewport: { width: 1440, height: 900 },
+        });
+        const page = await context.newPage();
+        const failures: string[] = [];
+        try {
+            await checkCatalogPage(
+                page,
+                CATALOG_INTRODUCTION_ID,
+                () =>
+                    page.getByRole("heading", {
+                        level: 1,
+                        name: "Storybook Catalog",
+                    }),
+                [
+                    ...CATALOG_OVERVIEW_PAGES.map(
+                        (overview) => `?path=/docs/${overview.id}`,
+                    ),
+                ],
+                null,
+                failures,
+            );
+            for (const overview of CATALOG_OVERVIEW_PAGES) {
+                const expectedLinks = documentationEntries
+                    .filter(
+                        (entry) =>
+                            entry.title?.startsWith(`${overview.category}/`) &&
+                            entry.title !== overview.title,
+                    )
+                    .map((entry) => `?path=/docs/${entry.id}`)
+                    .sort();
+                await checkCatalogPage(
+                    page,
+                    overview.id,
+                    () => page.locator(".sb-catalog-card").first(),
+                    expectedLinks,
+                    expectedLinks.length,
+                    failures,
+                );
+            }
+        } finally {
+            await context.close();
+        }
+        expect(failures, failures.join("\n")).toEqual([]);
+    });
+
+    test("catalog card navigates to the dedicated docs page", async ({
+        page,
+    }) => {
+        await page.goto(
+            `${STORYBOOK_PAGES_URL}?path=/docs/components-overview--docs`,
+            { waitUntil: "load" },
+        );
+        const preview = page.frameLocator("iframe#storybook-preview-iframe");
+        const card = preview.locator(
+            'a[href="?path=/docs/components-button--docs"]',
+        );
+        await expect(card).toBeVisible({ timeout: 30000 });
+        await card.click();
+        await expect(page).toHaveURL(/components-button--docs/);
     });
 
     test("every story renders without errors", async ({ browser }) => {

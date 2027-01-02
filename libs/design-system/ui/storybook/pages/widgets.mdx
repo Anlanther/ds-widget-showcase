@@ -1,0 +1,105 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import * as CoreChatStories from "../../../../../apps/widgets/core/collaboration/core-chat/storybook/core-chat.stories";
+import * as CoreFilterStories from "../../../../../apps/widgets/core/data-discovery/core-filter/storybook/core-filter.stories";
+import * as ChartDemoStories from "../../../../../apps/widgets/core/data-display/chart-demo/storybook/chart-demo.stories";
+import * as CoreDocViewerStories from "../../../../../apps/widgets/core/data-display/core-doc-viewer/storybook/core-doc-viewer.stories";
+import * as GridDemoStories from "../../../../../apps/widgets/core/data-display/grid-demo/storybook/grid-demo.stories";
+import * as ShowcaseConsoleStories from "../../../../../apps/widgets/core/diagnostics/showcase-console/storybook/showcase-console.stories";
+import * as MessageLoggerStories from "../../../../../apps/widgets/core/messaging/message-logger/storybook/message-logger.stories";
+import * as ReceiveMessageStories from "../../../../../apps/widgets/core/messaging/receive-message/storybook/receive-message.stories";
+import * as SendMessageStories from "../../../../../apps/widgets/core/messaging/send-message/storybook/send-message.stories";
+import { StoryCard } from "../blocks/story-card";
+
+<Meta title="Widgets Overview" />
+
+# Widgets
+
+Widget remotes under `apps/widgets`, rendered in the host-owned widget frame.
+
+## Collaboration
+
+<div className="sb-catalog-grid sb-catalog-grid--wide">
+    <StoryCard
+        title="Core Chat"
+        href="?path=/docs/widgets-core-collaboration-core-chat--docs"
+        meta={CoreChatStories}
+        story={CoreChatStories.MockData}
+        tall
+    />
+</div>
+
+## Data Discovery
+
+<div className="sb-catalog-grid sb-catalog-grid--wide">
+    <StoryCard
+        title="Core Filter"
+        href="?path=/docs/widgets-core-data-discovery-core-filter--docs"
+        meta={CoreFilterStories}
+        story={CoreFilterStories.MockData}
+        tall
+    />
+</div>
+
+## Data Display
+
+<div className="sb-catalog-grid sb-catalog-grid--wide">
+    <StoryCard
+        title="Chart Demo"
+        href="?path=/docs/widgets-core-data-display-chart-demo--docs"
+        meta={ChartDemoStories}
+        story={ChartDemoStories.MockData}
+        tall
+    />
+    <StoryCard
+        title="Core Doc Viewer"
+        href="?path=/docs/widgets-core-data-display-core-doc-viewer--docs"
+        meta={CoreDocViewerStories}
+        story={CoreDocViewerStories.MockData}
+        tall
+    />
+    <StoryCard
+        title="Grid Demo"
+        href="?path=/docs/widgets-core-data-display-grid-demo--docs"
+        meta={GridDemoStories}
+        story={GridDemoStories.MockData}
+        tall
+    />
+</div>
+
+## Diagnostics
+
+<div className="sb-catalog-grid sb-catalog-grid--wide">
+    <StoryCard
+        title="Showcase Console"
+        href="?path=/docs/widgets-core-diagnostics-showcase-console--docs"
+        meta={ShowcaseConsoleStories}
+        story={ShowcaseConsoleStories.MockData}
+        tall
+    />
+</div>
+
+## Messaging
+
+<div className="sb-catalog-grid sb-catalog-grid--wide">
+    <StoryCard
+        title="Message Logger"
+        href="?path=/docs/widgets-core-messaging-message-logger--docs"
+        meta={MessageLoggerStories}
+        story={MessageLoggerStories.MockData}
+        tall
+    />
+    <StoryCard
+        title="Receive Message"
+        href="?path=/docs/widgets-core-messaging-receive-message--docs"
+        meta={ReceiveMessageStories}
+        story={ReceiveMessageStories.MockData}
+        tall
+    />
+    <StoryCard
+        title="Send Message"
+        href="?path=/docs/widgets-core-messaging-send-message--docs"
+        meta={SendMessageStories}
+        story={SendMessageStories.MockData}
+        tall
+    />
+</div>

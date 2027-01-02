@@ -1,0 +1,27 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import * as BottomSheetStories from "../../../overlays/src/lib/bottom-sheet/bottom-sheet.stories";
+import * as CitationChipStories from "../../../overlays/src/lib/citation-chip/citation-chip.stories";
+import * as DialogStories from "../../../overlays/src/lib/dialog/dialog.stories";
+import * as HoverCardStories from "../../../overlays/src/lib/hover-card/hover-card.stories";
+import * as MenuStories from "../../../overlays/src/lib/menu/menu.stories";
+import * as PopoverStories from "../../../overlays/src/lib/popover/popover.stories";
+import * as SnackbarStories from "../../../overlays/src/lib/snackbar/snackbar.stories";
+import * as TooltipStories from "../../../overlays/src/lib/tooltip/tooltip.stories";
+import { StoryCard } from "../blocks/story-card";
+
+<Meta title="Overlays Overview" />
+
+# Overlays
+
+Menus, dialogs, sheets, notifications, tooltips and popovers from `@design-system/overlays`.
+
+<div className="sb-catalog-grid">
+    <StoryCard title="Bottom Sheet" href="?path=/docs/overlays-bottom-sheet--docs" meta={BottomSheetStories} story={BottomSheetStories.Default} contained />
+    <StoryCard title="Citation Chip" href="?path=/docs/overlays-citation-chip--docs" meta={CitationChipStories} story={CitationChipStories.Default} />
+    <StoryCard title="Dialog" href="?path=/docs/overlays-dialog--docs" meta={DialogStories} story={DialogStories.Default} contained />
+    <StoryCard title="Hover Card" href="?path=/docs/overlays-hover-card--docs" meta={HoverCardStories} story={HoverCardStories.Default} />
+    <StoryCard title="Menu" href="?path=/docs/overlays-menu--docs" meta={MenuStories} story={MenuStories.Open} contained />
+    <StoryCard title="Popover" href="?path=/docs/overlays-popover--docs" meta={PopoverStories} story={PopoverStories.Open} contained />
+    <StoryCard title="Snackbar" href="?path=/docs/overlays-snackbar--docs" meta={SnackbarStories} story={SnackbarStories.Default} contained />
+    <StoryCard title="Tooltip" href="?path=/docs/overlays-tooltip--docs" meta={TooltipStories} story={TooltipStories.Default} />
+</div>

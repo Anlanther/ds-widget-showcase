@@ -1,0 +1,148 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import * as ChartStories from "../../../../widget-kit/chart/src/lib/chart/wk-chart.stories";
+import * as AttachmentListStories from "../../../../widget-kit/chat/src/lib/attachment-list/wk-attachment-list.stories";
+import * as ConversationListStories from "../../../../widget-kit/chat/src/lib/conversation-list/wk-conversation-list.stories";
+import * as DateDividerStories from "../../../../widget-kit/chat/src/lib/date-divider/wk-date-divider.stories";
+import * as MarkdownStories from "../../../../widget-kit/chat/src/lib/markdown/wk-markdown.stories";
+import * as MessageActionsStories from "../../../../widget-kit/chat/src/lib/message-actions/wk-message-actions.stories";
+import * as MessageListStories from "../../../../widget-kit/chat/src/lib/message-list/wk-message-list.stories";
+import * as ScrollToBottomStories from "../../../../widget-kit/chat/src/lib/scroll-to-bottom/wk-scroll-to-bottom.stories";
+import * as SourceListStories from "../../../../widget-kit/chat/src/lib/source-list/wk-source-list.stories";
+import * as ActionCellStories from "../../../../widget-kit/grid/src/lib/cells/action-cell.stories";
+import * as DataCellsStories from "../../../../widget-kit/grid/src/lib/cells/data-cells.stories";
+import * as GridOverlaysStories from "../../../../widget-kit/grid/src/lib/cells/grid-overlays.stories";
+import * as GridTooltipStories from "../../../../widget-kit/grid/src/lib/cells/grid-tooltip.stories";
+import * as StatusCellStories from "../../../../widget-kit/grid/src/lib/cells/status-cell.stories";
+import * as SavedViewsStories from "../../../../widget-kit/saved-views/src/lib/saved-views/wk-saved-views.stories";
+import { StoryCard } from "../blocks/story-card";
+
+<Meta title="Widget Kit Overview" />
+
+# Widget Kit
+
+Shared widget components from `@widget-kit/chart`, `@widget-kit/chat`, `@widget-kit/grid` and `@widget-kit/saved-views`.
+
+## Chart
+
+<div className="sb-catalog-grid sb-catalog-grid--medium">
+    <StoryCard
+        title="Chart"
+        href="?path=/docs/widget-kit-chart-chart--docs"
+        meta={ChartStories}
+        story={ChartStories.Default}
+        tall
+    />
+</div>
+
+## Chat
+
+<div className="sb-catalog-grid sb-catalog-grid--medium">
+    <StoryCard
+        title="Attachment List"
+        href="?path=/docs/widget-kit-chat-attachment-list--docs"
+        meta={AttachmentListStories}
+        story={AttachmentListStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Conversation List"
+        href="?path=/docs/widget-kit-chat-conversation-list--docs"
+        meta={ConversationListStories}
+        story={ConversationListStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Date Divider"
+        href="?path=/docs/widget-kit-chat-date-divider--docs"
+        meta={DateDividerStories}
+        story={DateDividerStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Markdown"
+        href="?path=/docs/widget-kit-chat-markdown--docs"
+        meta={MarkdownStories}
+        story={MarkdownStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Message Actions"
+        href="?path=/docs/widget-kit-chat-message-actions--docs"
+        meta={MessageActionsStories}
+        story={MessageActionsStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Message List"
+        href="?path=/docs/widget-kit-chat-message-list--docs"
+        meta={MessageListStories}
+        story={MessageListStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Scroll To Bottom"
+        href="?path=/docs/widget-kit-chat-scroll-to-bottom--docs"
+        meta={ScrollToBottomStories}
+        story={ScrollToBottomStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Source List"
+        href="?path=/docs/widget-kit-chat-source-list--docs"
+        meta={SourceListStories}
+        story={SourceListStories.Default}
+        tall
+    />
+</div>
+
+## Grid
+
+<div className="sb-catalog-grid sb-catalog-grid--medium">
+    <StoryCard
+        title="Action Cell"
+        href="?path=/docs/widget-kit-grid-action-cell--docs"
+        meta={ActionCellStories}
+        story={ActionCellStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Data Cells"
+        href="?path=/docs/widget-kit-grid-data-cells--docs"
+        meta={DataCellsStories}
+        story={DataCellsStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Overlays"
+        href="?path=/docs/widget-kit-grid-overlays--docs"
+        meta={GridOverlaysStories}
+        story={GridOverlaysStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Tooltip"
+        href="?path=/docs/widget-kit-grid-tooltip--docs"
+        meta={GridTooltipStories}
+        story={GridTooltipStories.Default}
+        tall
+    />
+    <StoryCard
+        title="Status Cell"
+        href="?path=/docs/widget-kit-grid-status-cell--docs"
+        meta={StatusCellStories}
+        story={StatusCellStories.Default}
+        tall
+    />
+</div>
+
+## Saved Views
+
+<div className="sb-catalog-grid sb-catalog-grid--medium">
+    <StoryCard
+        title="Saved Views"
+        href="?path=/docs/widget-kit-saved-views-saved-views--docs"
+        meta={SavedViewsStories}
+        story={SavedViewsStories.Default}
+        tall
+    />
+</div>

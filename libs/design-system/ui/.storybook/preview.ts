@@ -19,6 +19,35 @@ const preview: Preview = {
         designSystemGlobalsDecorator,
     ],
     parameters: {
+        options: {
+            storySort: {
+                order: [
+                    "Introduction",
+                    "Components Overview",
+                    "Data Overview",
+                    "Disclosure Overview",
+                    "Forms Overview",
+                    "Layout Overview",
+                    "Overlays Overview",
+                    "Pickers Overview",
+                    "Tree Overview",
+                    "Widget Frame Overview",
+                    "Widget Kit Overview",
+                    "Widgets Overview",
+                    "Components",
+                    "Data",
+                    "Disclosure",
+                    "Forms",
+                    "Layout",
+                    "Overlays",
+                    "Pickers",
+                    "Tree",
+                    "Widget Frame",
+                    "Widget Kit",
+                    "Widgets",
+                ],
+            },
+        },
         controls: {
             matchers: {
                 color: /(background|color)$/i,

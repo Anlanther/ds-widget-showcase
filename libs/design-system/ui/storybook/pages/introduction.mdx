@@ -1,0 +1,144 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Storybook Catalog
+
+This catalog documents the design system components, shared widget-kit components, widget frame and widget remotes from one shared Storybook.
+
+Use the sidebar folders to browse a category, or open an overview below to see live previews of every component in that category.
+Each preview links to the component's dedicated docs page with its examples, controls, actions and API reference.
+
+## Browse the catalog
+
+- [Components Overview](?path=/docs/components-overview--docs)
+- [Data Overview](?path=/docs/data-overview--docs)
+- [Disclosure Overview](?path=/docs/disclosure-overview--docs)
+- [Forms Overview](?path=/docs/forms-overview--docs)
+- [Layout Overview](?path=/docs/layout-overview--docs)
+- [Overlays Overview](?path=/docs/overlays-overview--docs)
+- [Pickers Overview](?path=/docs/pickers-overview--docs)
+- [Tree Overview](?path=/docs/tree-overview--docs)
+- [Widget Frame Overview](?path=/docs/widget-frame-overview--docs)
+- [Widget Kit Overview](?path=/docs/widget-kit-overview--docs)
+- [Widgets Overview](?path=/docs/widgets-overview--docs)
+
+## Using the catalog
+
+- Use the Theme, Color scheme and Size toolbar controls to preview every component and widget across token libraries, light and dark palettes, and density scales.
+- Open a component's docs page to inspect its generated examples and controls, and use the Actions panel to inspect emitted outputs and host intents.
+- Use the mobile viewport presets to check compact and touch layouts.
+
+## How the design system tokens work
+
+Tokens are the shared contract between the design system and every consumer.
+Components never contain palette values, font stacks, radii, shadows or design spacing directly; they consume semantic `--ds-*` CSS custom properties.
+That separation lets a token library, color scheme or density change repaint every component and widget without editing a component.
+
+### Packages and ownership
+
+| Package                   | Location                      | Responsibility                                                                                                             |
+| ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `@design-system/tokens`   | `libs/design-system/tokens`   | Token libraries, density scales, token types, generated CSS custom properties and runtime CSS generation.                  |
+| `@design-system/styles`   | `libs/design-system/styles`   | Framework-agnostic Sass mixins, functions, breakpoints, touch helpers and base reset that emit `--ds-*` custom properties. |
+| `@design-system/icons`    | `libs/design-system/icons`    | Icon definition types, the categorized built-in SVG icon registry and fallback behavior.                                   |
+| `@design-system/ui`       | `libs/design-system/ui`       | Provider, service, density directive and foundational primitives such as buttons, badges, cards, banners and page headers. |
+| `@design-system/<domain>` | `libs/design-system/<domain>` | Component families grouped by domain: navigation, forms, overlays, layout, data, disclosure, pickers, pipes and tree.      |
+
+The packages are separate libraries so each family has its own ownership, public API, build target and release entry.
+`@design-system/tokens` and `@design-system/icons` stay framework-agnostic so non-Angular consumers and tooling can use the same contract.
+`@design-system/styles` is Sass-only and is consumed through Sass include paths rather than TypeScript imports.
+The dependency direction is one way: `tokens` and `icons` have no Angular dependency, `ui` depends on `tokens` and `icons`, `layout` depends only on `tokens`, and the other domain packages depend on `ui` and `tokens` where their components need them.
+Packages import each other only through public package entry points, never through deep source imports.
+
+### Token sources and generated artifacts
+
+- Token library sources live in `libs/design-system/tokens/themes/<token-library>.json`.
+- Shared sizing lives in `libs/design-system/tokens/density.json`.
+- `libs/design-system/tokens/scripts/generate.mjs` reads those sources and generates `src/lib/generated/themes/`, `tokens.css`, `base.css` and `themes/<id>.css`.
+- `tokens.css` is the aggregate stylesheet; applications that switch between a subset of token libraries can load `base.css` followed by the needed `themes/<id>.css` files.
+- Static CSS paints the default token library at `:root` before JavaScript boots, so first paint does not wait for runtime theming.
+- `provideDesignSystem(...)` and `DsDesignSystemService` switch the active token library, light or dark color scheme and density, and inject an override stylesheet only when an application customizes tokens or density scales.
+
+Generated files are committed and never hand-edited.
+After changing token sources, run `npx nx run design-system-tokens:generate`, review the generated output, then run `npx nx run design-system-tokens:check-generated`.
+The generator validates required sections, matching token keys across every token library, matching `dark` override keys, matching density keys, kebab-case accent keys, valid color values and non-empty color tokens.
+
+### Token libraries and color schemes
+
+Three named token libraries ship with the design system:
+
+| Token library  | Character                                      |
+| -------------- | ---------------------------------------------- |
+| `indigo-slate` | Default cool indigo primary on slate neutrals. |
+| `ember-clay`   | Warm ember primary on warm clay neutrals.      |
+| `teal-pine`    | Deep teal primary on cool pine neutrals.       |
+
+Every token library defines the same token keys and a matching `dark` palette.
+Matching keys keep libraries interchangeable at runtime, and the generator fails when a library drifts.
+Components must render correctly in every token library and in both light and dark schemes, which is why stories and the showcase expose Theme and Color scheme switches.
+The semantic names stay stable across palettes, so `--ds-color-primary` or `--ds-color-surface` means the same role in every library and scheme.
+
+### Token groups
+
+| Group           | CSS variables                                                                                                                                                                                                        | Purpose and reasoning                                                                                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `colors`        | `--ds-color-*`                                                                                                                                                                                                       | Semantic roles such as `primary`, `surface`, `border`, `text`, `success`, `warning`, `danger`, `info`, `focusRing` and `overlay`, including subtle, border, hover and active variants. Roles express intent, not raw palette values. |
+| `accents`       | `--ds-accent-color-<key>`                                                                                                                                                                                            | Open-ended categorical palette with generic keys such as `neutral`, `red`, `coral`, `teal` and `violet`. Identity accents stay separate from semantic status tones, and generic keys keep the design system product-agnostic.        |
+| `typography`    | `--ds-font-family`, `--ds-font-weight-*`, `--ds-line-height-*`, `--ds-letter-spacing-*`                                                                                                                              | Shared font stacks, weights, line heights and letter spacing so components use one type scale instead of local font values.                                                                                                          |
+| `radius`        | `--ds-radius-*`                                                                                                                                                                                                      | Corner radii from `xs` to `full` so surfaces, controls and overlays share one shape language.                                                                                                                                        |
+| `shadow`        | `--ds-shadow-*`                                                                                                                                                                                                      | Elevation shadows and the focus ring shadow, defined per color scheme so depth stays legible in light and dark mode.                                                                                                                 |
+| `motion`        | `--ds-motion-*`                                                                                                                                                                                                      | Shared durations and easing so transitions feel consistent, with reduced-motion handling in the shared motion Sass helper.                                                                                                           |
+| `zIndex`        | `--ds-z-*`                                                                                                                                                                                                           | One stacking order for dropdowns, overlays, modals and toasts so overlays layer predictably.                                                                                                                                         |
+| `densityScales` | `--ds-size-base`, `--ds-control-height`, `--ds-space-*`, `--ds-font-size-*`, `--ds-icon-size-*`, `--ds-card-padding`, `--ds-tab-bar-height`, `--ds-accent-width`, `--ds-touch-target-min`, `--ds-form-font-size-min` | Shared spacing, control sizes, typography, icon sizes and component chrome for the `sm`, `md` and `lg` densities.                                                                                                                    |
+
+Accent keys are resolved safely, and missing, unknown or unsafe keys fall back to `neutral`.
+Runtime overrides may replace existing accent keys or add new ones through `setThemeTokens({ accents: ... })`.
+`--ds-accent-width` comes from `density.json` (`sm` 2px, `md` 3px, `lg` 4px) and is intended for accent lines and similar indicators, not progress or slider tracks.
+
+### Density and sizing
+
+Density is the single source of truth for how large components render.
+The three scales use base sizes of `sm` 16px, `md` 24px and `lg` 32px, and `density.json` defines control heights, padding, font sizes, icon sizes, spacing, card padding, tab bar height and accent width for each.
+A subtree scales together because components use the density custom properties instead of hardcoded dimensions.
+
+Density can be set at three levels:
+
+1. Root: `provideDesignSystem({ density: "sm" | "md" | "lg" })`.
+2. Subtree: the `[dsDensity]` directive sets `data-ds-density` on a region, for example a preview pane.
+3. Component: an explicit `size` input overrides the surrounding density for that component.
+
+Leaving `size` unset inherits the surrounding density, so stories leave `size` out of default args and the Size toolbar control drives the preview.
+`touchTargetMin` (44px) and `formFontSizeMin` (16px) are fixed across all densities so touch hit areas and text-entry sizing stay usable on mobile independent of the chosen visual density.
+
+Breakpoints have one definition too: the Sass map in `libs/design-system/styles/scss/_breakpoints.scss` (`sm` 520px, `md` 720px, `lg` 900px) is mirrored by `DS_BREAKPOINTS`, `dsBreakpointDownQuery` and `dsBreakpointUpQuery` from `@design-system/tokens`, and `DsMediaQueryService` exposes signal-based media queries for component logic.
+
+### Changing tokens
+
+1. Edit the token library JSON files in `libs/design-system/tokens/themes/` and their `dark` sections, or edit shared dimensions in `libs/design-system/tokens/density.json`.
+2. Add every new shared theme key to all token library files, including matching `dark` override keys, or add every new shared dimension to `density.json`.
+3. Run `npx nx run design-system-tokens:generate` and `npx nx run design-system-tokens:check-generated`.
+4. Verify the affected components in Storybook and the showcase across every token library in `DS_THEMES`, both color schemes, all three densities and runtime overrides.
+5. Never edit generated files under `libs/design-system/tokens/src/lib/generated/`, `tokens.css`, `base.css` or `themes/*.css` by hand.
+
+## Contribution rules
+
+- Keep the design system product-agnostic. Put app workflows, API models, store state, routing and workbench widgets outside `libs/design-system`.
+- Put reusable generic components in the design system, shared widget composition in `@widget-kit/<domain>`, host chrome in `@widget-frame/widget-frame`, and app-specific composition in the app.
+- Use only semantic `--ds-*` tokens for visual styling. Never hardcode hex or rgb colors, fonts, radii, shadows or design spacing in component SCSS or TypeScript.
+- Use categorical accents for identity colors and semantic tones for status meaning. Never reuse status tones for category accents.
+- Add shared theme values to every token library file with matching `dark` keys, and shared dimensions to `density.json`.
+- Regenerate tokens after every token change and never hand-edit generated token files.
+- Use `@use "index" as ds;` and shared Sass mixins and functions for focus rings, surfaces, tones, typography, transitions, reduced motion, breakpoints, density sizes and touch helpers instead of duplicating declarations.
+- Use the `ds-` selector prefix, `Ds` class prefix and kebab-case file names. Keep subcomponents under `<component-family>/components/<subcomponent-name>/`, utilities in `utils/` files grouped by concept, and constants in `constants/` files.
+- Use signal APIs, `inject()`, computed state, native control flow and class/style bindings. Do not use `any`; use `unknown` when needed.
+- Export every public component from the owning package `src/index.ts`. Do not deep-import or relative-import another package's source files.
+- Declare `@design-system/*` dependencies in `ng-package.json` `allowedNonPeerDependencies` and in the package `package.json`.
+- Register new shared packages in `createSharedConfig()` and in the `design-system` release group.
+- Keep one card per docs entry in the matching catalog overview page, and keep story description headings, widget story exports, widget docs headings and widget docs inventories complete.
+- Update package docs, package `README.md`, `docs/index.md` indexes and root docs when behavior, placement or package responsibilities change.
+- Run the required checks for the change: `npx nx run design-system-tokens:generate` and `check-generated` when tokens change, `npm run lint:styles`, `npx nx run-many -t lint`, `npx nx run-many -t build --skip-nx-cache`, `npm run storybook:docs:check`, `npm run docs:check`, and `npx nx run design-system:storybook` or `npx nx run design-system:build-storybook` for story or Storybook changes.
+- Run `npm run test:visual` and review snapshot updates when a change affects showcase or widget visuals.
+- Treat console errors, failed checks and out-of-date docs as part of the change; do not merge with failing lint, failing builds or stale catalog cards.
+
+More detail lives in `docs/design-system.md`, `docs/design-system-development.md`, `docs/storybook.md`, `libs/design-system/tokens/docs/design-system-tokens.md`, `libs/design-system/styles/docs/design-system-styles.md` and `libs/design-system/ui/docs/design-system-components.md`.

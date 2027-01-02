@@ -509,6 +509,101 @@ test("reports storybook-only imports in showcase runtime code", () => {
     });
 });
 
+test("reports missing catalog overview pages", () => {
+    withFixture((root) => {
+        fs.rmSync(path.join(root, fixturePaths.catalogComponentsPage));
+        const errors = checkStorybookDocs(root);
+        assert.ok(
+            errors.some(
+                (error) =>
+                    error.file === fixturePaths.catalogComponentsPage &&
+                    error.message ===
+                        'Catalog overview page is missing for the "Components" folder.',
+            ),
+        );
+    });
+});
+
+test("reports missing catalog overview cards", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.catalogComponentsPage,
+            `import { Meta } from "@storybook/addon-docs/blocks";\n\n<Meta title="Components Overview" />\n`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Catalog overview page is missing a card linking to components-button--docs.",
+            ),
+        );
+    });
+});
+
+test("reports duplicate and out-of-folder catalog overview cards", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.catalogComponentsPage,
+            `import { Meta } from "@storybook/addon-docs/blocks";\n\n<Meta title="Components Overview" />\n\n<a href="?path=/docs/components-button--docs">Button</a>\n<a href="?path=/docs/components-button--docs">Button again</a>\n<a href="?path=/docs/data-table--docs">Table</a>\n`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Catalog overview page links to components-button--docs more than once.",
+            ),
+        );
+        assert.ok(
+            errors.includes(
+                'Catalog overview page links to data-table--docs, which is not a docs entry in the "Components" folder.',
+            ),
+        );
+    });
+});
+
+test("reports catalog overview pages with the wrong Meta title", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.catalogComponentsPage,
+            `import { Meta } from "@storybook/addon-docs/blocks";\n\n<Meta title="Components" />\n\n<a href="?path=/docs/components-button--docs">Button</a>\n`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                'Catalog overview page must set <Meta title="Components Overview" />.',
+            ),
+        );
+    });
+});
+
+test("reports missing catalog introduction page and overview links", () => {
+    withFixture((root) => {
+        fs.rmSync(path.join(root, fixturePaths.catalogIntroductionPage));
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(errors.includes("Catalog introduction page is missing."));
+    });
+
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.catalogIntroductionPage,
+            `import { Meta } from "@storybook/addon-docs/blocks";\n\n<Meta title="Introduction" />\n\n- [Components](?path=/docs/components-overview--docs)\n`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Catalog introduction page is missing a link to the Widget Kit Overview page.",
+            ),
+        );
+        assert.ok(
+            errors.includes(
+                "Catalog introduction page is missing a link to the Widgets Overview page.",
+            ),
+        );
+    });
+});
+
 test("reports missing widget docs files and headings", () => {
     withFixture((root) => {
         writeFixture(root, fixturePaths.widgetDocsMarkdown, "# Demo\n");
