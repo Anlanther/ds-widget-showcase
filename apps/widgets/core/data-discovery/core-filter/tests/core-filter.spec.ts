@@ -25,6 +25,8 @@ test.describe("core filter widget", () => {
 
         await addFilter.click();
         await page.getByRole("option", { name: "Country" }).click();
+        await expect(page.getByTestId("cfilter-country-loading")).toBeVisible();
+        await expect(page.getByTestId("cfilter-country")).toBeVisible();
         const countryTrigger = page
             .getByTestId("cfilter-panel-country")
             .getByRole("button", { name: "Country", exact: true });
@@ -97,6 +99,10 @@ test.describe("core filter widget", () => {
             .getByTestId("cfilter-panel-industry")
             .getByRole("button", { name: "Industry", exact: true })
             .click();
+        await expect(
+            page.getByTestId("cfilter-industry-loading"),
+        ).toBeVisible();
+        await expect(page.getByTestId("cfilter-industry")).toBeVisible();
         const industryInput = page
             .getByTestId("cfilter-industry")
             .getByRole("combobox");

@@ -1,3 +1,27 @@
+@if (loading()) {
+<div class="cfilter-options-state" data-test="cfilter-industry-loading">
+    <ds-spinner size="sm" [label]="optionCopy.industryLoadingLabel" />
+    <span class="cfilter-options-state__text">
+        {{ optionCopy.industryLoadingText }}
+    </span>
+</div>
+} @else if (optionsError()) {
+<div
+    class="cfilter-options-state cfilter-options-state--error"
+    role="alert"
+    data-test="cfilter-industry-error"
+>
+    <span class="cfilter-options-state__text">{{ optionsError() }}</span>
+    <ds-button
+        variant="secondary"
+        size="sm"
+        data-test="cfilter-industry-retry"
+        (clicked)="retry.emit()"
+    >
+        {{ copy.retryLabel }}
+    </ds-button>
+</div>
+} @else {
 <ds-autocomplete
     data-test="cfilter-industry"
     [label]="label()"
@@ -5,7 +29,8 @@
     placeholder="Search industries"
     [minLength]="1"
     [clearable]="true"
-    [options]="options"
+    [options]="options()"
     [value]="value()"
     (valueChange)="onValueChange($event)"
 />
+}

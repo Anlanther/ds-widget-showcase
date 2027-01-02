@@ -38,6 +38,15 @@ export interface OrderQueryOptions {
     readonly simulateFailure?: boolean;
 }
 
+export interface FilterOption {
+    readonly value: string;
+    readonly label: string;
+}
+
+export interface FilterOptionQueryOptions {
+    readonly simulateFailure?: boolean;
+}
+
 export interface OrderStatusUpdate {
     readonly status: OrderStatus;
     readonly filledQuantity?: number;

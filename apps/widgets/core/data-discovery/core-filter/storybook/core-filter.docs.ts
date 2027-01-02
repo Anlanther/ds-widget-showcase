@@ -25,6 +25,11 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         selector: "ds-icon-button",
     },
     {
+        packageName: "@design-system/ui",
+        className: "DsSpinner",
+        selector: "ds-spinner",
+    },
+    {
         packageName: "@design-system/forms",
         className: "DsButtonToggleGroup",
         selector: "ds-button-toggle-group",
@@ -126,12 +131,13 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
         name: "CoreFilterStore",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/state/core-filter.store.ts",
         purpose:
-            "Component-provided store exposing computed filter entries, options, labels, broadcast payloads, and mutating intents.",
+            "Component-provided store exposing computed filter entries, service-backed country and industry option resources, labels, broadcast payloads, and mutating intents.",
     },
     {
         name: "CoreCountryFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/components/country-filter/country-filter.ts",
-        purpose: "Multiple country select filter child component.",
+        purpose:
+            "Multiple country select filter child component with service-backed option loading and retry states.",
     },
     {
         name: "CoreDateFilter",
@@ -142,7 +148,8 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
     {
         name: "CoreIndustryFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/components/industry-filter/industry-filter.ts",
-        purpose: "Industry autocomplete filter child component.",
+        purpose:
+            "Industry autocomplete filter child component with service-backed option loading and retry states.",
     },
     {
         name: "CoreCompanyFilter",

@@ -144,7 +144,7 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 2,
+            "stateSchemaVersion": 1,
             "frame": {
                 "hideHeader": false,
                 "transparentBackground": false

@@ -1,7 +1,15 @@
-import { Injectable, computed, inject } from "@angular/core";
+import { Injectable, computed, inject, resource } from "@angular/core";
 import type { Signal } from "@angular/core";
+import {
+    CoreDemoService,
+    type FilterOption,
+} from "@core-demo-service/core-demo-service";
 import { DateService } from "@date-service/date-service";
-import type { DsSelectOption } from "@design-system/forms";
+import type {
+    DsAutocompleteOption,
+    DsSelectOption,
+} from "@design-system/forms";
+import { firstValueFrom } from "rxjs";
 import {
     PersistedWidgetState,
     WidgetStateService,
@@ -75,9 +83,16 @@ export interface CoreFilterStateKeys {
     readonly layout: () => string;
 }
 
+const EMPTY_FILTER_OPTIONS: readonly FilterOption[] = [];
+
+function filterOptionsErrorMessage(error: Error | undefined): string | null {
+    return error ? error.message : null;
+}
+
 @Injectable()
 export class CoreFilterStore {
     private readonly widgetState = inject(WidgetStateService);
+    private readonly demoService = inject(CoreDemoService);
     private connectedHostState:
         Signal<CoreFilterWidgetState | undefined> | undefined;
     private persistedStateKey: (() => string) | undefined;
@@ -248,6 +263,46 @@ export class CoreFilterStore {
         { debugName: "coreFilterStore.layoutMode" },
     );
 
+    private readonly countryOptionsResource = resource({
+        params: () =>
+            this.activeFilters().country !== undefined ? true : undefined,
+        loader: () => firstValueFrom(this.demoService.listCountries()),
+        defaultValue: EMPTY_FILTER_OPTIONS,
+        debugName: "coreFilterStore.countryOptionsResource",
+    });
+    private readonly industryOptionsResource = resource({
+        params: () =>
+            this.activeFilters().industry !== undefined ? true : undefined,
+        loader: () => firstValueFrom(this.demoService.listIndustries()),
+        defaultValue: EMPTY_FILTER_OPTIONS,
+        debugName: "coreFilterStore.industryOptionsResource",
+    });
+
+    readonly countryOptions = computed<readonly DsSelectOption[]>(
+        () =>
+            this.countryOptionsResource.error() !== undefined
+                ? EMPTY_FILTER_OPTIONS
+                : this.countryOptionsResource.value(),
+        { debugName: "coreFilterStore.countryOptions" },
+    );
+    readonly countryOptionsLoading = this.countryOptionsResource.isLoading;
+    readonly countryOptionsError = computed(
+        () => filterOptionsErrorMessage(this.countryOptionsResource.error()),
+        { debugName: "coreFilterStore.countryOptionsError" },
+    );
+    readonly industryOptions = computed<readonly DsAutocompleteOption[]>(
+        () =>
+            this.industryOptionsResource.error() !== undefined
+                ? EMPTY_FILTER_OPTIONS
+                : this.industryOptionsResource.value(),
+        { debugName: "coreFilterStore.industryOptions" },
+    );
+    readonly industryOptionsLoading = this.industryOptionsResource.isLoading;
+    readonly industryOptionsError = computed(
+        () => filterOptionsErrorMessage(this.industryOptionsResource.error()),
+        { debugName: "coreFilterStore.industryOptionsError" },
+    );
+
     bindHostState(
         hostState: Signal<CoreFilterWidgetState | undefined>,
         keys: CoreFilterStateKeys,
@@ -263,6 +318,14 @@ export class CoreFilterStore {
             return;
         }
         this.persistedLayout.set({ layoutMode });
+    }
+
+    reloadCountryOptions(): void {
+        this.countryOptionsResource.reload();
+    }
+
+    reloadIndustryOptions(): void {
+        this.industryOptionsResource.reload();
     }
 
     addFilter(key: CoreFilterKey): void {

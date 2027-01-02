@@ -6,6 +6,13 @@ export const CORE_FILTER_HORIZONTAL_LAYOUT_STATE: CoreFilterLayoutState = {
     layoutMode: "horizontal",
 };
 
+export const CORE_FILTER_OPTION_LOADING_STATE: CoreFilterWidgetState = {
+    activeFilters: {
+        country: ["Canada"],
+        industry: "Technology",
+    },
+};
+
 export const CORE_FILTER_FIXTURE_STATE: CoreFilterWidgetState = {
     activeFilters: {
         country: ["United States", "Germany"],

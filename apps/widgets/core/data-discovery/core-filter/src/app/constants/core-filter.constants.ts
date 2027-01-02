@@ -17,4 +17,13 @@ export const CORE_FILTER_COPY = {
     noFiltersDescription:
         "Add a filter to start refining results, then set its values.",
     broadcastLabel: "Broadcast filters",
+    retryLabel: "Retry",
+} as const;
+
+export const CORE_FILTER_OPTION_COPY = {
+    countryLoadingLabel: "Loading countries",
+    countryLoadingText: "Loading countries...",
+    industryLoadingLabel: "Loading industries",
+    industryLoadingText: "Loading industries...",
+    optionsErrorHeading: "Options unavailable",
 } as const;

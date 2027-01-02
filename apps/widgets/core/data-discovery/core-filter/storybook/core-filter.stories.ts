@@ -19,6 +19,7 @@ import {
     CORE_FILTER_FIXTURE_PROVIDERS,
     CORE_FILTER_HORIZONTAL_EMPTY_PROVIDERS,
     CORE_FILTER_HORIZONTAL_PROVIDERS,
+    CORE_FILTER_PARTIAL_CONTENT_PROVIDERS,
     CORE_FILTER_PENDING_CONTENT_PROVIDERS,
     CORE_FILTER_STORY_PRESETS,
     coreFilterFrameRetryAction,
@@ -129,6 +130,15 @@ export const LoadingContent: Story = {
     decorators: [
         applicationConfig({
             providers: CORE_FILTER_PENDING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const LoadingPartialContent: Story = {
+    args: createCoreFilterStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_PARTIAL_CONTENT_PROVIDERS,
         }),
     ],
 };

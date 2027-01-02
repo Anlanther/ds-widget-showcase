@@ -1,3 +1,14 @@
+@use "index" as ds;
+
 :host {
     display: block;
+}
+
+.cfilter-options-state {
+    @include ds.inline(2, center, flex-start, wrap);
+    @include ds.muted-text(sm);
+}
+
+.cfilter-options-state--error .cfilter-options-state__text {
+    color: var(--ds-color-danger);
 }

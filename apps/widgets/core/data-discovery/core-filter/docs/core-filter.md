@@ -63,13 +63,14 @@ The host owns the workspace, window, and preview frame variants and metadata bad
 
 The filter keys and their stable order live in [core-filter-keys.constants.ts](../src/app/constants/core-filter-keys.constants.ts).
 Each key has a display name and initial expansion state in [core-filter-defaults.constants.ts](../src/app/constants/core-filter-defaults.constants.ts); Country starts expanded and the other filters start collapsed.
-Country, industry, company, and rating option lists live in [core-filter-options.constants.ts](../src/app/constants/core-filter-options.constants.ts).
+Company and rating option lists live in [core-filter-options.constants.ts](../src/app/constants/core-filter-options.constants.ts).
+Country and industry options load from `CoreDemoService` (`listCountries()` and `listIndustries()`), so the service is the single source of truth for those choices.
 `CoreFilterControl` in `src/app/components/filter-control/` renders the matching child filter for each active entry from both layouts and forwards value changes to the store.
 
 - **Add filter**: `ds-select` in the frame header lists the filters that are not active and is disabled with an "All filters added" placeholder when none remain. Choosing one adds its default value and resets the select.
-- **Country**: `ds-select` in multiple mode with the country option list.
+- **Country**: `ds-select` in multiple mode with service-loaded country options.
 - **Date**: `ds-datepicker` in single mode storing an ISO date string or `null`.
-- **Industry**: `ds-autocomplete` storing the selected industry string. `minLength` is `1` so the suggestion panel only opens while searching and does not reopen after a selection.
+- **Industry**: `ds-autocomplete` storing the selected industry string with service-loaded industry options. `minLength` is `1` so the suggestion panel only opens while searching and does not reopen after a selection.
 - **Company**: `ds-autocomplete` plus removable `ds-chip` entries. Selected companies are excluded from suggestions, and a reactive `FormControl` clears the input and its internal selection after each company is added.
 - **Rating**: three `ds-toggle` switches for ratings A, B, and C stored as a boolean record.
 
@@ -78,6 +79,14 @@ Clear all in the frame header resets the active filters and restores the empty s
 
 The empty state uses `ds-empty-state` from the design system, and the filter panel children live under `src/app/components/` with their own templates and styles.
 Filter child components accept an optional `label` input so horizontal tiles render the display name once in the tile header while controls keep an `ariaLabel` fallback.
+
+### Option loading
+
+Country and industry each own an independent `resource()` in `CoreFilterStore` that starts only while the matching filter is active, using `params` that return `undefined` when the filter is inactive so the resource stays idle.
+The store maps `FilterOption` results to design-system option lists and exposes `countryOptions` / `industryOptions`, loading signals, error messages, and `reloadCountryOptions()` / `reloadIndustryOptions()` intents.
+While options are pending or failed, the filter child renders a compact inline loading block with `ds-spinner` or an error message with a Retry `ds-button`; once resolved it renders the normal filter control.
+Because the two resources load independently, one filter can be loaded and editable while the other is still loading, and a failure and retry stay scoped to the affected filter.
+Persisted filter values remain strings and are unaffected; a restored value resolves against the loaded options once they arrive.
 
 ## Saved filter snapshots
 
@@ -107,6 +116,7 @@ Adding the separate `layout` slice avoids migrating existing `filters` state, an
 `core-filter.metadata.ts` declares `stateSchemaVersion: 3` to reflect the overall persisted widget-state contract.
 
 `CoreFilterStore` in [core-filter.store.ts](../src/app/state/core-filter.store.ts) is provided by the `CoreFilter` component so each widget placement owns isolated state.
+Country and industry option lists are transient resource state owned by the store and are not persisted; only the selected filter values live in the `filters` slice.
 The widget binds the `SharedStateService.selectWidgetState<CoreFilterWidgetState>()` seed signal and the placement state keys for `filters`, `snapshots`, and `layout` to `CoreFilterStore.bindHostState()`.
 The store uses `PersistedWidgetState` for each slice: valid saved state in `/api/me/widget-state` wins, then the host mock seed for filters, then `CORE_FILTER_DEFAULT_STATE` or the empty snapshots state; layout falls back to `vertical`.
 The store exposes readonly computed values for active filter entries, inactive filter options, count labels, broadcast payloads, and `layoutMode`, and mutates filters, snapshots, and layout only through intent methods that save the updated state.
@@ -135,6 +145,7 @@ Local SCSS is limited to header flex sizing, horizontal tile header typography, 
 - Horizontal mode renders filters as wrapping tiles with preconfigured per-filter min and max sizes and stacks them full width at narrow container widths.
 - The layout mode persists per placement under the layout slice while filter and snapshot state stay unchanged.
 - Country uses a multiple select, date a `ds-datepicker`, industry and company autocompletes, and rating three `ds-toggle` switches.
+- Country and industry options load from `CoreDemoService` per active filter with independent loading, error, and retry states.
 - Company selections appear as removable `ds-chip` entries and are excluded from autocomplete suggestions.
 - Active filter count, footer summary, and Broadcast filters enablement derive from the store state.
 - Broadcast filters publishes an `InteropMessageType.Info` summary on the app channel and emits a notify host action.
@@ -150,6 +161,7 @@ Local SCSS is limited to header flex sizing, horizontal tile header typography, 
 | `@design-system/ui`         | `DsCard`                 | `ds-card`                  |
 | `@design-system/ui`         | `DsEmptyState`           | `ds-empty-state`           |
 | `@design-system/ui`         | `DsIconButton`           | `ds-icon-button`           |
+| `@design-system/ui`         | `DsSpinner`              | `ds-spinner`               |
 | `@design-system/forms`      | `DsButtonToggleGroup`    | `ds-button-toggle-group`   |
 | `@design-system/forms`      | `DsSelect`               | `ds-select`                |
 | `@design-system/forms`      | `DsInput`                | `ds-input`                 |
@@ -175,10 +187,10 @@ Local SCSS is limited to header flex sizing, horizontal tile header typography, 
 | `CoreFilterLayoutHorizontal`                                  | `src/app/components/filter-layout-horizontal/filter-layout-horizontal.ts` | Horizontal wrapping tile layout with per-filter min and max sizing.                                                                                                      |
 | `CoreFilterControl`                                           | `src/app/components/filter-control/filter-control.ts`                     | Shared filter control switch forwarding value changes to the store.                                                                                                      |
 | `WkSavedViews`                                                | `libs/widget-kit/saved-views/src/lib/saved-views/wk-saved-views.ts`       | Shared saved-view selector, actions, and confirmation dialogs used by the filter header.                                                                                 |
-| `CoreFilterStore`                                             | `src/app/state/core-filter.store.ts`                                      | Component-provided store exposing computed filter entries, options, layout mode, labels, broadcast payloads, and intents.                                                |
-| `CoreCountryFilter`                                           | `src/app/components/country-filter/country-filter.ts`                     | Multiple country select filter child component.                                                                                                                          |
+| `CoreFilterStore`                                             | `src/app/state/core-filter.store.ts`                                      | Component-provided store exposing computed filter entries, service-backed option resources, layout mode, labels, broadcast payloads, and intents.                        |
+| `CoreCountryFilter`                                           | `src/app/components/country-filter/country-filter.ts`                     | Multiple country select filter child component with option loading and retry states.                                                                                     |
 | `CoreDateFilter`                                              | `src/app/components/date-filter/date-filter.ts`                           | Single datepicker filter child component.                                                                                                                                |
-| `CoreIndustryFilter`                                          | `src/app/components/industry-filter/industry-filter.ts`                   | Industry autocomplete filter child component.                                                                                                                            |
+| `CoreIndustryFilter`                                          | `src/app/components/industry-filter/industry-filter.ts`                   | Industry autocomplete filter child component with option loading and retry states.                                                                                       |
 | `CoreCompanyFilter`                                           | `src/app/components/company-filter/company-filter.ts`                     | Company autocomplete and removable chip list filter child component.                                                                                                     |
 | `CoreRatingFilter`                                            | `src/app/components/rating-filter/rating-filter.ts`                       | Rating toggle filter child component for A, B, and C ratings.                                                                                                            |
 | `WidgetContent`, `WidgetContentHeader`, `WidgetContentFooter` | `libs/widget-frame/src/lib/widget-frame/widget-content.ts`                | Host frame content container with header and footer projection slots.                                                                                                    |
@@ -188,7 +200,9 @@ Local SCSS is limited to header flex sizing, horizontal tile header typography, 
 Widget Storybook files live under [storybook](../storybook/) and render the real `CoreFilter` with `WidgetStoryHost` from `@workspace/storybook`.
 [storybook/docs](../storybook/docs/index.ts) splits the widget documentation content into section files composed by `index.ts` with `buildWidgetStoryDocs` from `@workspace/storybook`.
 [storybook/mocks](../storybook/mocks/index.ts) splits story args, presets, seeded filter and layout state, deferred and failing seed-state providers, and the Actions spies into concept files re-exported through `index.ts`.
-[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and horizontal layout stories.
+[core-filter.stories.ts](../storybook/core-filter.stories.ts) surfaces the widget under `Widgets/Core/Data Discovery/Core Filter` with global autodocs, `ResizableWidgetFrame`, `WindowFrame`, `CompactFrame`, `Collapsed`, `Manageable`, `MobileViewport`, `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`, `LoadingContent`, `LoadingPartialContent`, `MockData`, `ErrorWorkspace`, `ErrorWindow`, `ContentError`, and horizontal layout stories.
+`LoadingContent` uses a pending option service stub with seeded country and industry filters, while `LoadingPartialContent` resolves country options immediately and leaves industry options pending so the mixed loaded and loading state is visible.
+Seeded stories provide a fixture `CoreDemoService` so country and industry options resolve immediately, and option request spies appear in the Actions panel.
 `HorizontalLayout`, `HorizontalLayoutWide`, `HorizontalLayoutCompact`, `HorizontalLayoutMobile`, and `HorizontalLayoutEmpty` seed the `layout` slice through provider fixtures to inspect tile sizing, wrapping, header controls, and the empty state without changing mode manually.
 `ResizableWidgetFrame` exposes pixel `frameWidth` and `frameHeight` controls, a canvas drag-resize handle, independent `cols` and `rows` controls for the frame header size readout, and frame chrome controls so filter content, the frame header controls, footer summary, and add-filter controls can be inspected at different frame sizes.
 `SavedSnapshots` and `DirtySavedSnapshot` seed snapshot state with active and unsaved-changes states, while `SnapshotsDisabled`, `SnapshotsReadOnly`, and `ReadOnlyWidget` cover feature permission and host readOnly presentation.

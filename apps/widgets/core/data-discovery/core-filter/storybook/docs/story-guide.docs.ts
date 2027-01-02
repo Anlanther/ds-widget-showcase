@@ -24,12 +24,17 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     {
         name: "LoadingContent",
         description:
-            "Pending seed state stub keeps the filter form in its empty content state.",
+            "Pending option service stub with seeded country and industry filters shows both filters in their option-loading state.",
+    },
+    {
+        name: "LoadingPartialContent",
+        description:
+            "Country options resolve immediately while industry options stay pending, so one filter is loaded and editable beside another still loading.",
     },
     {
         name: "MockData",
         description:
-            "Seeded filter state renders all five filter panels with Actions spies for broadcast and interop.",
+            "Seeded filter state renders all five filter panels with fixture option service stubs and Actions spies for option requests, broadcast, and interop.",
     },
     {
         name: "HorizontalLayout, HorizontalLayoutWide, HorizontalLayoutCompact, HorizontalLayoutMobile",
@@ -59,6 +64,6 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
     {
         name: "ContentError",
         description:
-            "Failing seed-state stub shows the widget fallback content without breaking the frame.",
+            "Failing option service stub shows per-filter option errors with Retry without breaking the frame.",
     },
 ];
