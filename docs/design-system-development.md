@@ -60,7 +60,7 @@ See [design-system-icons.md](../libs/design-system/icons/docs/design-system-icon
 ## Storybook
 
 The workspace Storybook catalog, addons, autodocs, Actions, widget `storybook/` folders, shared widget story helper, preview presets, port, static output path, and validation commands are documented in [storybook.md](./storybook.md).
-Design system component stories set `parameters.docs.description.component` with a short description followed by the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings; `npm run storybook:docs:check` validates those headings and the widget story and docs conventions.
+Design system and widget-kit component stories set `parameters.docs.description.component` with a short description followed by the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings; `npm run storybook:docs:check` validates those headings, widget-kit component story coverage and titles, and the widget story and docs conventions.
 Accent changes should be verified in Storybook with multiple configured accent keys, the neutral fallback, and the no-accent default across every token library, light and dark schemes, and all densities.
 
 ## Dependency boundaries

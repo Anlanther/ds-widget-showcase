@@ -98,6 +98,11 @@ const options = {
 };
 ```
 
+## Storybook
+
+`WkChart` has a colocated `wk-chart.stories.ts` story file with `Widget Kit/Chart/Chart` title, required docs description headings, deterministic chart options, loading and no-data states, a mobile viewport story, and an Actions spy for `chartInstance`.
+Chart stories follow the chart instructions and verify theme, color scheme, density, and credits with no Highcharts console errors or warnings.
+
 ## Accessibility and mobile
 
 - Every chart option set includes a `title.text` or `accessibility.description` so screen readers receive a meaningful chart description.

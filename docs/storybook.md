@@ -16,7 +16,8 @@ Opt a specific story file or story out with `tags: ["!autodocs"]` when a generat
 Set `parameters.docs.description.component` from widget metadata or concise component JSDoc so the docs page has a useful description.
 Storybook renders the story title as the docs page heading, so never start `parameters.docs.description.component` with a level-1 heading such as `# Core Filter`; start descriptions at a section heading or plain text instead.
 Design system story descriptions open with a short sentence describing the component and include the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings.
-`npm run storybook:docs:check` enforces those headings on every design system story meta.
+Widget-kit component story descriptions use the same headings contract.
+`npm run storybook:docs:check` enforces those headings on every design system and widget-kit component story meta.
 
 Storybook 10 includes Actions in its core package.
 Wire host actions, callbacks, and other handlers with `fn()` from `storybook/test` or `action()` from `storybook/actions` so calls appear in the Actions panel.
@@ -47,7 +48,7 @@ Dedicated size stories keep an explicit `args: { size: "sm" }` or `args: { size:
 - `libs/widget-frame/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 - `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 
-`libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story files, mocks, and docs under `storybook/`.
+`libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story files, mocks, and docs under `storybook/` and widget-kit shared `storybook/` helper files.
 The Sass include path `libs/design-system/styles/scss` is configured on the `storybook` and `build-storybook` targets, and `preview.scss` includes the shared `ds.base-reset` alongside the Storybook body styles.
 The preview registers `provideDesignSystem({ density: "md" })`, the global theme, color scheme, and size toolbar controls, and mobile viewport presets for checking compact layouts.
 Widget stories need no backend or Module Federation loader: import the widget component directly, let root-provided services such as `CoreDemoService`, `InteropService`, `HostCommandService`, and `WidgetStateService` run in memory, and remember that `WidgetStateService` is session-only without a host persistence handler.
@@ -101,6 +102,22 @@ Use these title conventions:
 
 Add concise JSDoc to component and widget inputs that need descriptions in generated docs.
 Cover key states and variants, and include a mobile viewport story when the component or widget has compact behavior.
+
+## Widget-kit component stories
+
+Every publicly exported Angular component from `libs/widget-kit/<domain>/src/index.ts` has a colocated `<component-file>.stories.ts` beside its component source file.
+A source file that exports multiple components, such as `libs/widget-kit/grid/src/lib/cells/status-cell.ts`, uses one story file that covers every exported component in that file.
+Widget-kit stories use `Widget Kit/<Domain>/<Component>` titles and `parameters.docs.description.component` with a short description followed by the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings.
+Widget-kit stories render the real component directly with `moduleMetadata`, using a story-only harness under `storybook/harnesses/` only where framework integration requires it; they do not use `WidgetStoryHost`, widget frame helpers, widget metadata, or `buildWidgetStoryDocs`.
+Story default args leave `size` unset where a component exposes a `size` input, matching the design-system `inherit` control pattern.
+Wire every output and handler to an `fn()` Actions spy from `storybook/test`.
+Cover the default state, meaningful input variants, applicable loading, empty, error, streaming, interrupted, or failure states, edge cases, and a mobile viewport story when compact or touch behavior exists.
+Keep story fixtures inline by default.
+When fixtures, spies, providers, play helpers, or harnesses are shared across stories in one package, place them under `libs/widget-kit/<domain>/storybook/` outside `src`, split mocks by concept with `storybook/mocks/index.ts` as the import surface, and keep story-only harnesses under `storybook/harnesses/`.
+Widget-kit runtime code under `libs/widget-kit/**/src/` never imports `@storybook/*` or `@workspace/storybook`, and package `tsconfig.lib.json` files exclude `*.stories.ts` so story files stay out of library builds.
+Chart stories follow `chart-manager` and `libs/widget-kit/chart/docs/charts.md` and verify theme, density, credits, loading, and no-data behavior with no Highcharts console errors or warnings.
+Grid cell renderer and overlay stories use a story-only AG Grid harness with only the required modules, wire `GridActionContext.onCellAction` to an Actions spy, and treat AG Grid console errors and warnings as failures.
+`npm run storybook:docs:check` validates widget-kit component story coverage, titles, description headings, and runtime Storybook import isolation.
 
 ## Widget stories
 
@@ -178,6 +195,8 @@ Run affected project checks when stories or Storybook configuration change:
 ```sh
 npx nx run-many -t lint -p design-system,widgets-<widget-name> --skip-nx-cache
 npx nx run-many -t build -p design-system,widgets-<widget-name> --skip-nx-cache
+npx nx run-many -t lint -p widget-kit-chat,widget-kit-chart,widget-kit-grid,design-system --skip-nx-cache
+npx nx run-many -t build -p widget-kit-chat,widget-kit-chart,widget-kit-grid,design-system --skip-nx-cache
 npm run storybook:docs:check
 npm run test:tools
 npm run docs:check

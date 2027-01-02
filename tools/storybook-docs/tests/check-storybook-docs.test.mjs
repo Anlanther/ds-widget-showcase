@@ -19,6 +19,154 @@ test("accepts a widget with valid stories, docs inventories and docs headings", 
     });
 });
 
+test("reports missing widget-kit component stories", () => {
+    withFixture((root) => {
+        fs.rmSync(path.join(root, fixturePaths.widgetKitStory));
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Widget-kit component story file is missing for libs/widget-kit/chat/src/lib/demo/wk-demo.ts.",
+            ),
+        );
+    });
+});
+
+test("reports widget-kit stories missing multi-component coverage", () => {
+    withFixture((root) => {
+        writeFixture(root, "libs/widget-kit/grid/project.json", "{}\n");
+        writeFixture(
+            root,
+            "libs/widget-kit/grid/src/index.ts",
+            `export * from "./lib/cells/status-cell";\n`,
+        );
+        writeFixture(
+            root,
+            "libs/widget-kit/grid/src/lib/cells/status-cell.ts",
+            `@Component({ selector: "wk-status-cell" })\nexport class WkStatusCellRenderer {}\n\n@Component({ selector: "wk-boolean-cell" })\nexport class WkBooleanCellRenderer {}\n`,
+        );
+        writeFixture(
+            root,
+            "libs/widget-kit/grid/src/lib/cells/status-cell.stories.ts",
+            `import { WkStatusCellRenderer } from "./status-cell";
+
+const meta = {
+    title: "Widget Kit/Grid/Status Cell",
+    component: WkStatusCellRenderer,
+    parameters: {
+        docs: {
+            description: {
+                component: \`Status cell.
+
+### When to use
+
+- Use in grids.
+
+### When not to use
+
+- Do not use outside grids.
+
+### How to use
+
+- Configure column rules.
+
+### Related
+
+- libs/widget-kit/grid/docs/grid-cells.md\`,
+            },
+        },
+    },
+};
+
+export default meta;
+`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Widget-kit story file is missing coverage for component(s): WkBooleanCellRenderer.",
+            ),
+        );
+    });
+});
+
+test("reports widget-kit story metadata violations", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetKitStory,
+            `import { WkDemo } from "./wk-demo";
+
+const meta = {
+    title: "Chat/Demo",
+    component: WkDemo,
+    parameters: {
+        docs: {
+            description: {
+                component: "A demo without required headings.",
+            },
+        },
+    },
+};
+
+export default meta;
+`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                'Widget-kit story title must start with "Widget Kit/".',
+            ),
+        );
+        assert.ok(
+            errors.some(
+                (message) =>
+                    message.includes("### When to use") &&
+                    message.includes("### Related"),
+            ),
+        );
+    });
+
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetKitStory,
+            `import { WkDemo } from "./wk-demo";
+
+const meta = {
+    title: "Widget Kit/Chat/Demo",
+    component: WkDemo,
+};
+
+export default meta;
+`,
+        );
+        assert.ok(
+            messages(checkStorybookDocs(root)).includes(
+                "Widget-kit story meta is missing parameters.docs.description.component.",
+            ),
+        );
+    });
+});
+
+test("reports Storybook imports in widget-kit runtime code", () => {
+    withFixture((root) => {
+        writeFixture(
+            root,
+            fixturePaths.widgetKitComponent,
+            `import { fn } from "storybook/test";
+
+@Component({ selector: "wk-demo" })
+export class WkDemo {}\n`,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Widget-kit runtime code must not import Storybook packages.",
+            ),
+        );
+    });
+});
+
 test("reports design system stories missing the required docs headings", () => {
     withFixture((root) => {
         writeFixture(

@@ -34,7 +34,7 @@ Key paths:
 - `libs/design-system/styles/docs/` - shared Sass helper documentation and include path setup.
 - `docs/design-system.md` - overview, package layout, quick start, and showcase application summary.
 - `docs/design-system-development.md` - component and token workflows, Storybook boundaries, dependency boundaries, release configuration, and checks.
-- `docs/storybook.md` - workspace Storybook catalog, docs addon, global autodocs, Actions, widget `storybook/` folders, shared widget story helper, and validation.
+- `docs/storybook.md` - workspace Storybook catalog, docs addon, global autodocs, Actions, widget-kit component stories, widget `storybook/` folders, shared widget story helper, and validation.
 
 The `ui`, form, picker, and tree libraries declare `@angular/forms` as a peer dependency.
 Component library builds use the `@nx/angular:package` executor.

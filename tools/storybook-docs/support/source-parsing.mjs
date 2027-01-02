@@ -1,24 +1,31 @@
-import { decodeStringLiteral } from "./string-literal.mjs";
+import { decodeStringLiteral, findMatching } from "./string-literal.mjs";
 
 function lineAt(source, index) {
     return source.slice(0, index).split("\n").length;
 }
 
-export function extractMetaDescriptionComponent(source) {
+function metaRegion(source) {
     const metaStart = source.search(/\b(?:const|let|var)\s+meta\b/);
     const exportDefaultStart = source.indexOf(
         "export default",
         metaStart >= 0 ? metaStart : 0,
     );
-    const region =
-        metaStart >= 0
-            ? source.slice(
-                  metaStart,
-                  exportDefaultStart > metaStart
-                      ? exportDefaultStart
-                      : source.length,
-              )
-            : source;
+    return {
+        metaStart,
+        region:
+            metaStart >= 0
+                ? source.slice(
+                      metaStart,
+                      exportDefaultStart > metaStart
+                          ? exportDefaultStart
+                          : source.length,
+                  )
+                : source,
+    };
+}
+
+export function extractMetaDescriptionComponent(source) {
+    const { metaStart, region } = metaRegion(source);
     const match =
         /docs\s*:\s*\{[\s\S]*?description\s*:\s*\{[\s\S]*?component\s*:\s*/.exec(
             region,
@@ -66,6 +73,68 @@ export function extractMetaDescriptionComponent(source) {
         value: decodeStringLiteral(raw),
         raw,
     };
+}
+
+export function extractMetaTitle(source) {
+    const { metaStart, region } = metaRegion(source);
+    const match = /\btitle\s*:\s*/.exec(region);
+    if (!match) {
+        return { found: false, line: 1 };
+    }
+    const rest = region.slice(match.index + match[0].length);
+    const absoluteLine = lineAt(
+        source,
+        (metaStart >= 0 ? metaStart : 0) + match.index,
+    );
+    const first = rest[0];
+    if (first !== `"` && first !== "'" && first !== "`") {
+        return { found: false, line: absoluteLine };
+    }
+    let escaped = false;
+    let end = 1;
+    for (; end < rest.length; end += 1) {
+        const character = rest[end];
+        if (escaped) {
+            escaped = false;
+            continue;
+        }
+        if (character === "\\") {
+            escaped = true;
+            continue;
+        }
+        if (character === first) {
+            break;
+        }
+    }
+    return {
+        found: true,
+        line: absoluteLine,
+        value: decodeStringLiteral(rest.slice(0, end + 1)),
+    };
+}
+
+export function extractExportedComponentClasses(source) {
+    const names = new Set();
+    for (const match of source.matchAll(/@Component\s*\(/g)) {
+        const openIndex = match.index + match[0].length - 1;
+        const closeIndex = findMatching(source, openIndex, "(", ")");
+        if (closeIndex === -1) {
+            continue;
+        }
+        const afterDecorator = source.slice(closeIndex + 1);
+        const classMatch = /\bexport\s+class\s+([A-Za-z0-9_$]+)/.exec(
+            afterDecorator,
+        );
+        if (!classMatch) {
+            continue;
+        }
+        const between = afterDecorator.slice(0, classMatch.index);
+        if (/\b(?:export\s+)?class\s+/.test(between)) {
+            continue;
+        }
+        names.add(classMatch[1]);
+    }
+    return [...names];
 }
 
 export function extractStoryExports(source) {

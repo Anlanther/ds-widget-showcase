@@ -39,7 +39,8 @@ Record exact commands, pass or fail results, skipped checks and reasons.
 
 - Run `npm run lint:styles`, `npx nx run projects:check`, and lint and build the package, its consuming widgets and showcase.
 - Run the project record's `consumerValidation` commands and `consumerSuites` for every supported consumer when applicable.
-- Run Storybook build and deployed Storybook checks when shared stories or components changed.
+- Run `npm run storybook:docs:check` when widget-kit stories, docs headings or runtime imports change.
+- Run `npx nx run design-system:storybook`, `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` when shared stories or components changed.
 - Run visual tests for visual changes.
 
 ### Design system packages
