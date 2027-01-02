@@ -1,5 +1,8 @@
 export const FEATURES: readonly string[] = [
-    "Adds and removes country, date, industry, company, and rating filters in an accordion form.",
+    "Adds and removes country, date, industry, company, and rating filters in stacked or horizontal layouts.",
+    "Saved snapshot controls, add filter, clear all, and the layout toggle sit in the widget content header for both modes.",
+    "Horizontal mode renders filters as wrapping tiles with preconfigured per-filter min and max sizes and stacks them full width at narrow container widths.",
+    "The layout mode persists per placement under the layout widget state slice with schema version 1, while filter and snapshot state stay unchanged.",
     "Country uses a multiple select, date a ds-datepicker, industry and company autocompletes, and rating three ds-toggle switches.",
     "Company selections appear as removable ds-chip entries and are excluded from autocomplete suggestions.",
     "Active filter count, footer summary, and Broadcast filters enablement derive from the store state.",

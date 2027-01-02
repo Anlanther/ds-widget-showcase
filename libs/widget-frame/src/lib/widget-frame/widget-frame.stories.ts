@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/angular-vite";
 import type { WidgetFrameVariant } from "./widget-frame";
 import { WidgetFrame } from "./widget-frame";
-import { WidgetContent } from "./widget-content";
+import {
+    WidgetContent,
+    WidgetContentFooter,
+    WidgetContentHeader,
+} from "./widget-content";
 
 interface WidgetFrameArgs {
     variant: WidgetFrameVariant;
@@ -24,6 +28,8 @@ interface WidgetFrameArgs {
     error: string;
     showRetry: boolean;
     bodyText: string;
+    showContentHeader: boolean;
+    showContentFooter: boolean;
 }
 
 const meta: Meta<WidgetFrameArgs> = {
@@ -50,6 +56,8 @@ const meta: Meta<WidgetFrameArgs> = {
         showRetry: true,
         bodyText:
             "Widget content stretches to the available frame height and scrolls inside the frame when it overflows.",
+        showContentHeader: false,
+        showContentFooter: false,
     },
     argTypes: {
         variant: {
@@ -68,7 +76,12 @@ const meta: Meta<WidgetFrameArgs> = {
             onToggleMaximize: () => undefined,
         },
         moduleMetadata: {
-            imports: [WidgetFrame, WidgetContent],
+            imports: [
+                WidgetFrame,
+                WidgetContent,
+                WidgetContentHeader,
+                WidgetContentFooter,
+            ],
         },
         template: `
             <div style="height: 360px; max-width: 720px;">
@@ -100,6 +113,11 @@ const meta: Meta<WidgetFrameArgs> = {
                     (toggleMaximize)="onToggleMaximize()"
                 >
                     <app-widget-content>
+                        @if (showContentHeader) {
+                        <span widgetContentHeader>Content header</span>
+                        } @if (showContentFooter) {
+                        <span widgetContentFooter>Content footer</span>
+                        }
                         <p>{{ bodyText }}</p>
                     </app-widget-content>
                 </app-widget-frame>
@@ -162,6 +180,13 @@ export const Loading: Story = {
 export const ErrorState: Story = {
     args: {
         error: "The exposure service did not respond within the expected time.",
+    },
+};
+
+export const ProjectedContentHeaderAndFooter: Story = {
+    args: {
+        showContentHeader: true,
+        showContentFooter: true,
     },
 };
 

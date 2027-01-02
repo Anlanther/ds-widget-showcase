@@ -1,5 +1,10 @@
+import type { CoreFilterLayoutState } from "../../src/app/models/core-filter-layout.model";
 import type { CoreFilterSnapshotsState } from "../../src/app/models/core-filter-snapshot.model";
 import type { CoreFilterWidgetState } from "../../src/app/models/core-filter-widget.model";
+
+export const CORE_FILTER_HORIZONTAL_LAYOUT_STATE: CoreFilterLayoutState = {
+    layoutMode: "horizontal",
+};
 
 export const CORE_FILTER_FIXTURE_STATE: CoreFilterWidgetState = {
     activeFilters: {

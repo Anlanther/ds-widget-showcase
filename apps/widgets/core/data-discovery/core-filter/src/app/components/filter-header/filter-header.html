@@ -1,0 +1,49 @@
+<ds-inline class="cfilter-header" [gap]="2" align="end" [wrap]="true">
+    @if (canShowSnapshots()) {
+    <app-core-filter-snapshots
+        class="cfilter-header__snapshots"
+        [snapshots]="store.snapshots()"
+        [activeSnapshotId]="store.activeSnapshotId()"
+        [dirty]="store.isActiveSnapshotDirty()"
+        [canCreate]="snapshotFeature().create"
+        [canUpdate]="snapshotFeature().update"
+        [canDelete]="snapshotFeature().delete"
+        [atLimit]="!store.hasSnapshotCapacity()"
+        (create)="onCreateSnapshot($event)"
+        (update)="onUpdateSnapshot()"
+        (remove)="onDeleteSnapshot($event)"
+        (activate)="onSwitchSnapshot($event)"
+    />
+    }
+    <ds-select
+        class="cfilter-header__add"
+        data-test="cfilter-add"
+        [ariaLabel]="copy.addFilterLabel"
+        [placeholder]="addFilterPlaceholder()"
+        [options]="store.inactiveFilterOptions()"
+        [value]="selectedFilterKey()"
+        [disabled]="store.inactiveFilterOptions().length === 0"
+        (valueChange)="onAddFilter($event)"
+    />
+    @if (store.activeFilterCount() > 0) {
+    <ds-button
+        size="sm"
+        variant="ghost"
+        iconStart="trash"
+        data-test="cfilter-clear-all"
+        (clicked)="store.clearFilters()"
+    >
+        {{ copy.clearAllLabel }}
+    </ds-button>
+    }
+    <ds-button-toggle-group
+        class="cfilter-header__layout"
+        data-test="cfilter-layout-toggle"
+        size="sm"
+        [ariaLabel]="layoutCopy.layoutGroupLabel"
+        [allowDeselect]="false"
+        [options]="layoutOptions"
+        [value]="store.layoutMode()"
+        (changed)="onLayoutChange($event)"
+    />
+</ds-inline>

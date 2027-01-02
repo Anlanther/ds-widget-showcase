@@ -11,8 +11,10 @@ import { CORE_COUNTRY_OPTIONS } from "../../constants/core-filter-options.consta
 })
 export class CoreCountryFilter {
     readonly value = input.required<readonly string[]>();
+    readonly label = input<string | undefined>("Countries");
     readonly valueChange = output<readonly string[]>();
 
+    protected readonly ariaName = "Countries";
     protected readonly options = CORE_COUNTRY_OPTIONS;
 
     protected onValueChange(value: DsSelectValue): void {

@@ -10,7 +10,7 @@ import { DsInput, DsSelect } from "@design-system/forms";
 import type { DsSelectValue } from "@design-system/forms";
 import { DsInline } from "@design-system/layout";
 import { DsDialog, DsDialogFooter } from "@design-system/overlays";
-import { DsButton } from "@design-system/ui";
+import { DsButton, DsIconButton } from "@design-system/ui";
 import { CORE_FILTER_SNAPSHOT_COPY } from "../../constants/core-filter-snapshots.constants";
 import type { CoreFilterSnapshot } from "../../models/core-filter-snapshot.model";
 import {
@@ -22,7 +22,15 @@ import type { CoreFilterSnapshotNameError } from "../../state/core-filter-snapsh
 
 @Component({
     selector: "app-core-filter-snapshots",
-    imports: [DsButton, DsDialog, DsDialogFooter, DsInline, DsInput, DsSelect],
+    imports: [
+        DsButton,
+        DsDialog,
+        DsDialogFooter,
+        DsIconButton,
+        DsInline,
+        DsInput,
+        DsSelect,
+    ],
     templateUrl: "./snapshot-controls.html",
     styleUrl: "./snapshot-controls.scss",
     host: {

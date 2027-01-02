@@ -15,6 +15,6 @@ export const CORE_FILTER_COPY = {
     clearAllLabel: "Clear all",
     noFiltersHeading: "No active filters",
     noFiltersDescription:
-        "Add a filter to start refining results, then expand a filter to set its values.",
+        "Add a filter to start refining results, then set its values.",
     broadcastLabel: "Broadcast filters",
 } as const;

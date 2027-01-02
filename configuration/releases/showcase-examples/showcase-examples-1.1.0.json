@@ -96,7 +96,7 @@
             "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.1.0/remoteEntry.js",
             "digest": "sha256:8d85b0c171534d77e12816005f571b8036b673a0ae48f6588ea07f696348cffe",
             "name": "Core Filter",
-            "description": "Composes country, date, industry, company, and rating filters in a collapsible form.",
+            "description": "Composes country, date, industry, company, and rating filters in stacked or horizontal layouts.",
             "category": "Forms",
             "tags": ["filters", "form", "query"],
             "icon": "sliders",
@@ -113,7 +113,7 @@
                 "@interop/interop": "^0.0.0",
                 "@shared-state/shared-state": "^0.0.0"
             },
-            "stateSchemaVersion": 2,
+            "stateSchemaVersion": 3,
             "frame": {
                 "hideHeader": false,
                 "transparentBackground": false

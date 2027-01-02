@@ -10,8 +10,10 @@ import { CORE_INDUSTRY_OPTIONS } from "../../constants/core-filter-options.const
 })
 export class CoreIndustryFilter {
     readonly value = input.required<string>();
+    readonly label = input<string | undefined>("Industry");
     readonly valueChange = output<string>();
 
+    protected readonly ariaName = "Industry";
     protected readonly options = CORE_INDUSTRY_OPTIONS;
 
     protected onValueChange(value: string): void {

@@ -8,7 +8,7 @@
     <ds-select
         class="core-filter-snapshots__select"
         data-test="cfilter-snapshot-select"
-        [label]="copy.label"
+        [ariaLabel]="copy.label"
         [placeholder]="copy.selectPlaceholder"
         [options]="options()"
         [value]="selectedValue()"
@@ -16,41 +16,42 @@
         [clearLabel]="copy.clearLabel"
         (valueChange)="onSnapshotChange($event)"
     />
-    <ds-button
+    <ds-icon-button
+        icon="plus"
         size="sm"
-        variant="secondary"
-        iconStart="plus"
         data-test="cfilter-snapshot-save"
+        [label]="copy.saveLabel"
         [disabled]="!canSave()"
         (clicked)="openCreate()"
-    >
-        {{ copy.saveLabel }}
-    </ds-button>
-    <ds-button
+    />
+    <ds-icon-button
+        icon="check"
         size="sm"
-        variant="secondary"
         data-test="cfilter-snapshot-update"
+        [label]="copy.updateLabel"
         [disabled]="!canUpdateNow()"
         (clicked)="onUpdate()"
-    >
-        {{ copy.updateLabel }}
-    </ds-button>
-    <ds-button
+    />
+    <ds-icon-button
+        icon="trash"
         size="sm"
-        variant="ghost"
-        iconStart="trash"
         data-test="cfilter-snapshot-delete"
+        [label]="copy.deleteLabel"
         [disabled]="!canDeleteNow()"
         (clicked)="openDelete()"
-    >
-        {{ copy.deleteLabel }}
-    </ds-button>
+    />
     @if (dirty()) {
-    <span class="core-filter-snapshots__dirty" data-test="cfilter-snapshot-dirty">
+    <span
+        class="core-filter-snapshots__dirty"
+        data-test="cfilter-snapshot-dirty"
+    >
         {{ copy.dirtyLabel }}
     </span>
     } @if (atLimit()) {
-    <span class="core-filter-snapshots__hint" data-test="cfilter-snapshot-limit">
+    <span
+        class="core-filter-snapshots__hint"
+        data-test="cfilter-snapshot-limit"
+    >
         {{ copy.limitReachedError }}
     </span>
     }

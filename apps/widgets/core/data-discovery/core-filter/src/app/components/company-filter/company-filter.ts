@@ -7,20 +7,16 @@ import { CORE_COMPANY_OPTIONS } from "../../constants/core-filter-options.consta
 
 @Component({
     selector: "app-core-company-filter",
-    imports: [
-        DsAutocomplete,
-        DsChip,
-        DsInline,
-        DsStack,
-        ReactiveFormsModule,
-    ],
+    imports: [DsAutocomplete, DsChip, DsInline, DsStack, ReactiveFormsModule],
     templateUrl: "./company-filter.html",
     styleUrl: "./company-filter.scss",
 })
 export class CoreCompanyFilter {
     readonly value = input.required<readonly string[]>();
+    readonly label = input<string | undefined>("Companies");
     readonly valueChange = output<readonly string[]>();
 
+    protected readonly ariaName = "Companies";
     protected readonly searchControl = new FormControl("", {
         nonNullable: true,
     });
@@ -42,8 +38,6 @@ export class CoreCompanyFilter {
     }
 
     protected removeCompany(company: string): void {
-        this.valueChange.emit(
-            this.value().filter((item) => item !== company),
-        );
+        this.valueChange.emit(this.value().filter((item) => item !== company));
     }
 }

@@ -1,6 +1,7 @@
 <ds-autocomplete
     data-test="cfilter-industry"
-    label="Industry"
+    [label]="label()"
+    [ariaLabel]="ariaName"
     placeholder="Search industries"
     [minLength]="1"
     [clearable]="true"

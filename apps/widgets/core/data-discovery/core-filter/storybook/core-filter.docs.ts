@@ -11,6 +11,11 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
     },
     {
         packageName: "@design-system/ui",
+        className: "DsCard",
+        selector: "ds-card",
+    },
+    {
+        packageName: "@design-system/ui",
         className: "DsEmptyState",
         selector: "ds-empty-state",
     },
@@ -18,6 +23,11 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         packageName: "@design-system/ui",
         className: "DsIconButton",
         selector: "ds-icon-button",
+    },
+    {
+        packageName: "@design-system/forms",
+        className: "DsButtonToggleGroup",
+        selector: "ds-button-toggle-group",
     },
     {
         packageName: "@design-system/forms",
@@ -91,7 +101,31 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
         name: "CoreFilter",
         path: "apps/widgets/core/data-discovery/core-filter/src/app/core-filter.ts",
         purpose:
-            "Widget shell with add-filter select, clear all, accordion composition, footer summary, broadcast action, and host state binding.",
+            "Widget shell with content-header projection, stacked or horizontal filter layout switch, empty state, footer summary, broadcast action, and host state binding.",
+    },
+    {
+        name: "CoreFilterHeader",
+        path: "apps/widgets/core/data-discovery/core-filter/src/app/components/filter-header/filter-header.ts",
+        purpose:
+            "Content header with snapshot controls, add-filter select, clear all, and the stacked or horizontal layout toggle.",
+    },
+    {
+        name: "CoreFilterLayoutVertical",
+        path: "apps/widgets/core/data-discovery/core-filter/src/app/components/filter-layout-vertical/filter-layout-vertical.ts",
+        purpose:
+            "Stacked accordion layout of active filters with expansion panels and remove actions.",
+    },
+    {
+        name: "CoreFilterLayoutHorizontal",
+        path: "apps/widgets/core/data-discovery/core-filter/src/app/components/filter-layout-horizontal/filter-layout-horizontal.ts",
+        purpose:
+            "Horizontal wrapping tile layout of active filters with preconfigured per-filter min and max sizes.",
+    },
+    {
+        name: "CoreFilterControl",
+        path: "apps/widgets/core/data-discovery/core-filter/src/app/components/filter-control/filter-control.ts",
+        purpose:
+            "Shared filter control switch rendering the matching child filter and forwarding store updates.",
     },
     {
         name: "CoreFilterStore",
@@ -140,9 +174,9 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
             "Pure helpers normalizing and cloning filters, managing snapshot updates and equality, and formatting broadcast payloads.",
     },
     {
-        name: "WidgetContent and WidgetContentFooter",
+        name: "WidgetContent, WidgetContentHeader, and WidgetContentFooter",
         path: "libs/widget-frame/src/lib/widget-frame/widget-content.ts",
         purpose:
-            "Host frame content container and footer projection slot used by the widget shell.",
+            "Host frame content container with header and footer projection slots used by the widget shell.",
     },
 ];

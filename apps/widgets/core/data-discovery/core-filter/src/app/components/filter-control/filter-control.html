@@ -1,0 +1,30 @@
+@let filter = entry(); @switch (filter.key) { @case ("country") {
+<app-core-country-filter
+    [value]="filter.value"
+    [label]="showLabels() ? 'Countries' : undefined"
+    (valueChange)="store.updateCountry($event)"
+/>
+} @case ("date") {
+<app-core-date-filter
+    [value]="filter.value"
+    [label]="showLabels() ? 'Date' : undefined"
+    (valueChange)="store.updateDate($event)"
+/>
+} @case ("industry") {
+<app-core-industry-filter
+    [value]="filter.value"
+    [label]="showLabels() ? 'Industry' : undefined"
+    (valueChange)="store.updateIndustry($event)"
+/>
+} @case ("company") {
+<app-core-company-filter
+    [value]="filter.value"
+    [label]="showLabels() ? 'Companies' : undefined"
+    (valueChange)="store.updateCompany($event)"
+/>
+} @case ("rating") {
+<app-core-rating-filter
+    [value]="filter.value"
+    (valueChange)="store.updateRating($event)"
+/>
+} }

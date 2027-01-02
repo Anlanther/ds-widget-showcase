@@ -32,6 +32,16 @@ export const STORY_GUIDE: readonly StoryGuideEntry[] = [
             "Seeded filter state renders all five filter panels with Actions spies for broadcast and interop.",
     },
     {
+        name: "HorizontalLayout, HorizontalLayoutWide, HorizontalLayoutCompact, HorizontalLayoutMobile",
+        description:
+            "Seeded horizontal layout tiles across wide, compact, and mobile frame widths with header controls.",
+    },
+    {
+        name: "HorizontalLayoutEmpty",
+        description:
+            "Horizontal layout with no active filters shows the shared empty state.",
+    },
+    {
         name: "SavedSnapshots, DirtySavedSnapshot",
         description:
             "Seeded snapshots show an active saved snapshot and an unsaved-changes state with Update enabled.",

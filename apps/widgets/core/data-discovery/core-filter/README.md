@@ -1,7 +1,7 @@
 # widgets-core-filter
 
 Module Federation remote for the Core Filter showcase widget.
-It composes collapsible country, date, industry, company, and rating filters with the shared design system, persists filter state and saved filter snapshots per placement, and broadcasts a filter summary on the app channel.
+It composes country, date, industry, company, and rating filters in stacked or horizontal layouts with the shared design system, persists filter, layout, and saved filter snapshot state per placement, and broadcasts a filter summary on the app channel.
 
 ## Documentation
 

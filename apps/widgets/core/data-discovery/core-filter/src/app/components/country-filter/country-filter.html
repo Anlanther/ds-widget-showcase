@@ -1,6 +1,7 @@
 <ds-select
     data-test="cfilter-country"
-    label="Countries"
+    [label]="label()"
+    [ariaLabel]="ariaName"
     placeholder="Select countries"
     [multiple]="true"
     [clearable]="true"

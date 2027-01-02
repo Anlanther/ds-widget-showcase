@@ -16,9 +16,18 @@ import {
 } from "../constants/core-filter-defaults.constants";
 import { CORE_FILTER_KEYS } from "../constants/core-filter-keys.constants";
 import {
+    CORE_FILTER_LAYOUT_SCHEMA_VERSION,
+    CORE_FILTER_LAYOUT_STATE_DEFAULT,
+} from "../constants/core-filter-layout.constants";
+import {
     CORE_FILTER_SNAPSHOTS_SCHEMA_VERSION,
     CORE_FILTER_SNAPSHOT_LIMIT,
 } from "../constants/core-filter-snapshots.constants";
+import { parseCoreFilterLayoutState } from "../models/core-filter-layout.model";
+import type {
+    CoreFilterLayoutMode,
+    CoreFilterLayoutState,
+} from "../models/core-filter-layout.model";
 import {
     CORE_FILTER_EMPTY_SNAPSHOTS_STATE,
     parseCoreFilterSnapshotsState,
@@ -60,6 +69,12 @@ import {
     withoutCoreFilter,
 } from "./core-filter-state";
 
+export interface CoreFilterStateKeys {
+    readonly filters: () => string;
+    readonly snapshots: () => string;
+    readonly layout: () => string;
+}
+
 @Injectable()
 export class CoreFilterStore {
     private readonly widgetState = inject(WidgetStateService);
@@ -67,6 +82,7 @@ export class CoreFilterStore {
         Signal<CoreFilterWidgetState | undefined> | undefined;
     private persistedStateKey: (() => string) | undefined;
     private persistedSnapshotsKey: (() => string) | undefined;
+    private persistedLayoutKey: (() => string) | undefined;
 
     private readonly persisted =
         new PersistedWidgetState<CoreFilterWidgetState>({
@@ -94,6 +110,15 @@ export class CoreFilterStore {
             parse: parseCoreFilterSnapshotsState,
             fallback: () => CORE_FILTER_EMPTY_SNAPSHOTS_STATE,
             debugName: "coreFilterStore.persistedSnapshots",
+        });
+    private readonly persistedLayout =
+        new PersistedWidgetState<CoreFilterLayoutState>({
+            service: this.widgetState,
+            key: () => this.currentLayoutKey(),
+            schemaVersion: CORE_FILTER_LAYOUT_SCHEMA_VERSION,
+            parse: parseCoreFilterLayoutState,
+            fallback: () => CORE_FILTER_LAYOUT_STATE_DEFAULT,
+            debugName: "coreFilterStore.persistedLayout",
         });
 
     readonly activeFilters = computed<CoreSavedFilters>(
@@ -218,15 +243,26 @@ export class CoreFilterStore {
         () => this.snapshots().length < CORE_FILTER_SNAPSHOT_LIMIT,
         { debugName: "coreFilterStore.hasSnapshotCapacity" },
     );
+    readonly layoutMode = computed<CoreFilterLayoutMode>(
+        () => this.persistedLayout.state().layoutMode,
+        { debugName: "coreFilterStore.layoutMode" },
+    );
 
     bindHostState(
         hostState: Signal<CoreFilterWidgetState | undefined>,
-        key: () => string,
-        snapshotsKey: () => string,
+        keys: CoreFilterStateKeys,
     ): void {
         this.connectedHostState = hostState;
-        this.persistedStateKey = key;
-        this.persistedSnapshotsKey = snapshotsKey;
+        this.persistedStateKey = keys.filters;
+        this.persistedSnapshotsKey = keys.snapshots;
+        this.persistedLayoutKey = keys.layout;
+    }
+
+    setLayoutMode(layoutMode: CoreFilterLayoutMode): void {
+        if (this.layoutMode() === layoutMode) {
+            return;
+        }
+        this.persistedLayout.set({ layoutMode });
     }
 
     addFilter(key: CoreFilterKey): void {
@@ -374,5 +410,14 @@ export class CoreFilterStore {
             );
         }
         return this.persistedSnapshotsKey();
+    }
+
+    private currentLayoutKey(): string {
+        if (!this.persistedLayoutKey) {
+            throw new Error(
+                "CoreFilterStore.bindHostState() must be called before reading persisted layout.",
+            );
+        }
+        return this.persistedLayoutKey();
     }
 }

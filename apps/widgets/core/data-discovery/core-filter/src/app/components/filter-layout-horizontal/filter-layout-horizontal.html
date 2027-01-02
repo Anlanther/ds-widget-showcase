@@ -1,0 +1,28 @@
+<div class="cfilter-horizontal" data-test="cfilter-row">
+    @for (filter of store.activeFilterEntries(); track filter.key) {
+    <ds-card
+        class="cfilter-tile"
+        [attr.data-test]="'cfilter-tile-' + filter.key"
+        role="group"
+        [attr.aria-label]="filter.config.displayName"
+        variant="outlined"
+        padding="sm"
+        [style.--cfilter-min-units]="minUnits(filter.key)"
+        [style.--cfilter-max-units]="maxUnits(filter.key)"
+    >
+        <div class="cfilter-tile__header">
+            <span class="cfilter-tile__title">
+                {{ filter.config.displayName }}
+            </span>
+            <ds-icon-button
+                icon="x"
+                size="sm"
+                [attr.data-test]="'cfilter-remove-' + filter.key"
+                [label]="removeFilterLabel(filter.config.displayName)"
+                (clicked)="store.removeFilter(filter.key)"
+            />
+        </div>
+        <app-core-filter-control [entry]="filter" [showLabels]="false" />
+    </ds-card>
+    }
+</div>

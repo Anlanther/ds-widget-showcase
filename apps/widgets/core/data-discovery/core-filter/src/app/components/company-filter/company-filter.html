@@ -1,7 +1,8 @@
 <ds-stack [gap]="2" data-test="cfilter-company">
     <ds-autocomplete
         data-test="cfilter-company-input"
-        label="Companies"
+        [label]="label()"
+        [ariaLabel]="ariaName"
         placeholder="Search companies"
         [minLength]="1"
         [options]="options()"

@@ -1,4 +1,9 @@
 <div class="widget-content" data-test="wcontent-shell">
+    @if (hasHeader()) {
+    <header class="widget-content__header" data-test="wcontent-header">
+        <ng-content select="[widgetContentHeader]" />
+    </header>
+    }
     <div class="widget-content__body" data-test="wcontent-body">
         <ng-content />
     </div>

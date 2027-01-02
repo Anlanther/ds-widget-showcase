@@ -44,12 +44,12 @@ export const brand: DsIconDefinition = {
 
 ## Built-in icon categories
 
-The built-in registry defines 79 icons across six functional categories.
+The built-in registry defines 81 icons across six functional categories.
 Categories describe intended UI and workflow usage for the built-in set:
 
 | Category     | Purpose                                                  | Icons                                                                                                                                                                                                                                                                                                                                           |
 | ------------ | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation` | Orientation, menus, containers, and layout controls.     | `arrow-down`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `folder`, `globe`, `grid`, `home`, `layers`, `menu`, `more-horizontal`, `square`                                                                                                                                                |
+| `navigation` | Orientation, menus, containers, and layout controls.     | `arrow-down`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `columns`, `folder`, `globe`, `grid`, `home`, `layers`, `menu`, `more-horizontal`, `rows`, `square`                                                                                                                             |
 | `actions`    | Commands, editing, toolbars, settings, and data actions. | `bold`, `check`, `copy`, `download`, `drag-handle`, `edit`, `external-link`, `eye`, `italic`, `link`, `list-bulleted`, `list-ordered`, `maximize`, `minimize`, `minus`, `paperclip`, `plus`, `quote`, `redo`, `refresh`, `remove-format`, `search`, `send`, `settings`, `sliders`, `strikethrough`, `trash`, `underline`, `undo`, `upload`, `x` |
 | `status`     | State, feedback, security, favourites, and signals.      | `activity`, `alert-triangle`, `circle`, `heart`, `help-circle`, `info`, `lock`, `shield`, `star`, `star-filled`, `target`, `thumbs-down`, `thumbs-up`, `zap`                                                                                                                                                                                    |
 

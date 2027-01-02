@@ -149,6 +149,23 @@ test.describe("persisted widget state", () => {
             )
             .toContain("Canada");
 
+        await filterWidget.getByTestId("cfilter-layout-horizontal").click();
+        await expect(
+            filterWidget.getByTestId("cfilter-tile-country"),
+        ).toBeVisible();
+        await expect
+            .poll(
+                async () => {
+                    const states = await readWidgetStates(page);
+                    const entry = Object.entries(states).find(([key]) =>
+                        key.endsWith(":layout"),
+                    );
+                    return entry?.[1].state?.layoutMode ?? null;
+                },
+                { timeout: 10000 },
+            )
+            .toBe("horizontal");
+
         await page.reload();
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(page.getByTestId("grid-demo-root")).toBeVisible();
@@ -158,6 +175,11 @@ test.describe("persisted widget state", () => {
                 .getByTestId("cfilter-country")
                 .getByRole("combobox"),
         ).toContainText("Canada");
+        await expect(
+            page
+                .locator('[data-test="cfilter-root"]:visible')
+                .getByTestId("cfilter-tile-country"),
+        ).toBeVisible();
 
         await page
             .locator('[data-test="cfilter-root"]:visible')

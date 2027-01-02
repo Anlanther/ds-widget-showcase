@@ -10,6 +10,7 @@ Widget remotes do not render `app-widget-frame`; the host wraps remote content i
 
 - `WidgetFrame` (`app-widget-frame`)
 - `WidgetContent` (`app-widget-content`)
+- `WidgetContentHeader` (`[widgetContentHeader]`)
 - `WidgetContentFooter` (`[widgetContentFooter]`)
 - `WidgetPreviewShell` (`app-widget-preview-shell`)
 
@@ -68,8 +69,9 @@ The window variant always keeps its header for move, maximize, and close control
 ### `WidgetContent`
 
 Widget remotes wrap their content in `app-widget-content`.
-It owns padded, scrollable content layout and an optional fixed footer using `[widgetContentFooter]`.
-Widget-specific footers and actions belong to this content layout, not to host frame chrome.
+It owns padded, scrollable content layout with optional fixed header and footer strips using `[widgetContentHeader]` and `[widgetContentFooter]`.
+The header strip renders above the scrolling body, wraps at narrow widths, and carries `data-test="wcontent-header"`; the footer strip carries `data-test="wcontent-footer"`.
+Widget-specific headers, footers, and actions belong to this content layout, not to host frame chrome; use the content header when widget controls should stay visible above scrolling content without changing the host-owned frame header.
 
 ### `WidgetPreviewShell`
 
@@ -97,7 +99,7 @@ The window variant owns the dialog visual surface while `ds-dialog` provides pos
 ## Storybook
 
 Colocated stories in `widget-frame.stories.ts` preview the frame through the shared workspace Storybook configured in `libs/design-system/ui/.storybook`.
-The stories cover workspace, window, and preview variants, expanded and collapsed states, interactive collapse toggling, non-collapsible, manageable toolbar, loading and error states, headerless and transparent presentation, projected header and footer slots, long content, long titles, and a mobile viewport preset.
+The stories cover workspace, window, and preview variants, expanded and collapsed states, interactive collapse toggling, non-collapsible, manageable toolbar, loading and error states, headerless and transparent presentation, projected content header and footer slots, long content, long titles, and a mobile viewport preset.
 The shared Storybook registers `@storybook/addon-docs`, enables global autodocs, and uses `@storybook/angular-vite` in-process Angular metadata extraction without Compodoc; widget stories render the host-owned frame through the shared widget story helper in `storybook/widget-story-host.ts`, with widget content actions visible in the Actions panel.
 Per-widget stories focus on content, metadata frame defaults, sizing, and dialog context while exhaustive frame chrome coverage stays in `widget-frame.stories.ts`.
 Run `npx nx run design-system:storybook`, or `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` for the static build smoke test; see [storybook.md](../../../docs/storybook.md) and [ADR 0006](../../../docs/adr/0006-showcase-shell-workbench-and-mobile.md).

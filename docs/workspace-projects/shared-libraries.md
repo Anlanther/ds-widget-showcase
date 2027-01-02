@@ -52,7 +52,7 @@ Shared widget content that is not shell chrome belongs in `libs/widget-kit/<doma
 Key paths:
 
 - `libs/widget-frame/src/lib/widget-frame/widget-frame.ts`, `widget-frame.html`, and `widget-frame.scss` - frame component, toolbar, heading, slots, and stretchable content layout.
-- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetContent`, `WidgetContentFooter`, and `WidgetPreviewShell`.
+- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetContent`, `WidgetContentHeader`, `WidgetContentFooter`, and `WidgetPreviewShell`.
 - `libs/widget-frame/docs/widget-frame.md` - component API, layout, host integration, and styling docs.
 - `tsconfig.base.json` - defines the `@widget-frame/widget-frame` path alias to `libs/widget-frame/src/index.ts`.
 - `tools/module-federation/shared.ts` - shares `@widget-frame/widget-frame` across the host and widget remotes.

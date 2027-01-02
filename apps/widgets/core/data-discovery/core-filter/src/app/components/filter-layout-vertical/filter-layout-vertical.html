@@ -1,0 +1,20 @@
+<ds-accordion [multi]="true" data-test="cfilter-accordion">
+    @for (filter of store.activeFilterEntries(); track filter.key) {
+    <ds-expansion-panel
+        [attr.data-test]="'cfilter-panel-' + filter.key"
+        variant="flat"
+        [title]="filter.config.displayName"
+        [expanded]="filter.config.expanded ?? false"
+    >
+        <ds-icon-button
+            dsExpansionPanelAction
+            icon="x"
+            size="sm"
+            [attr.data-test]="'cfilter-remove-' + filter.key"
+            [label]="removeFilterLabel(filter.config.displayName)"
+            (clicked)="store.removeFilter(filter.key)"
+        />
+        <app-core-filter-control [entry]="filter" [showLabels]="true" />
+    </ds-expansion-panel>
+    }
+</ds-accordion>

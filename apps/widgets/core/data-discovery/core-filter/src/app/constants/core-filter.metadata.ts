@@ -4,7 +4,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
     type: "core-filter",
     name: "Core Filter",
     description:
-        "Composes country, date, industry, company, and rating filters in a collapsible form.",
+        "Composes country, date, industry, company, and rating filters in stacked or horizontal layouts.",
     category: "Forms",
     tags: ["filters", "form", "query"],
     icon: "sliders",
@@ -21,7 +21,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
         "@interop/interop": "^0.0.0",
         "@shared-state/shared-state": "^0.0.0",
     },
-    stateSchemaVersion: 2,
+    stateSchemaVersion: 3,
     features: [
         {
             key: "saveStates",
