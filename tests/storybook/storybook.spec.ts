@@ -40,6 +40,59 @@ const WIDGET_STORY_TITLES = [
     "Widgets/Core/Messaging/Send Message",
 ] as const;
 
+const SHOWCASE_STORY_TITLES = [
+    "Showcase/Access/Access Editor Dialog",
+    "Showcase/Apps/App Card",
+    "Showcase/Apps/App Editor Dialog",
+    "Showcase/Apps/Apps Directory",
+    "Showcase/Apps/My Apps",
+    "Showcase/Auth/Auth Callback Page",
+    "Showcase/Auth/Authorize Page",
+    "Showcase/Shell/Notification Center",
+    "Showcase/Shell/Notification Panel",
+    "Showcase/Shell/Release Details",
+    "Showcase/Shell/Release Details Panel",
+    "Showcase/Shell/Shell App Tab",
+    "Showcase/Shell/Shell Tabs",
+    "Showcase/Shell/User Menu",
+    "Showcase/Widget Lifecycle/Adoption Card",
+    "Showcase/Widget Lifecycle/Consolidation Card",
+    "Showcase/Widget Lifecycle/Detail",
+    "Showcase/Widget Lifecycle/Inventory",
+    "Showcase/Widget Lifecycle/Lifecycle Card",
+    "Showcase/Widget Lifecycle/Metrics",
+    "Showcase/Widget Lifecycle/Ownership Card",
+    "Showcase/Widget Lifecycle/Page",
+    "Showcase/Widget Lifecycle/Retirement Card",
+    "Showcase/Widget Lifecycle/Toolbar",
+    "Showcase/Widget Lifecycle/Usage Card",
+    "Showcase/Workbench/Channel Selector",
+    "Showcase/Workbench/Remote Widget",
+    "Showcase/Workbench/Widget Dialog Close Confirm",
+    "Showcase/Workbench/Widget Dialog Host",
+    "Showcase/Workbench/Widget Dialog Window",
+    "Showcase/Workbench/Widget Editor Dialog",
+    "Showcase/Workbench/Widget Menu",
+    "Showcase/Workbench/Workspace Compact Bar",
+    "Showcase/Workbench/Workspace Delete Dialog",
+    "Showcase/Workbench/Workspace Drawer",
+    "Showcase/Workbench/Workspace Editor Dialog",
+    "Showcase/Workbench/Workspace Grid",
+    "Showcase/Workbench/Workspace Grid Canvas",
+    "Showcase/Workbench/Workspace Grid Stack",
+    "Showcase/Workbench/Workspace Page",
+    "Showcase/Workbench/Workspace Sidebar",
+    "Showcase/Workbench/Workspace Widget Slot",
+] as const;
+
+const SHOWCASE_DIALOG_STORY_TITLES: readonly string[] = [
+    "Showcase/Access/Access Editor Dialog",
+    "Showcase/Apps/App Editor Dialog",
+    "Showcase/Workbench/Widget Editor Dialog",
+    "Showcase/Workbench/Workspace Delete Dialog",
+    "Showcase/Workbench/Workspace Editor Dialog",
+];
+
 const REQUIRED_WIDGET_STORY_NAMES = [
     "Resizable Widget Frame",
     "Window Frame",
@@ -133,6 +186,31 @@ test.describe("storybook deployment build", () => {
                 stories.some((entry) => entry.title === title),
                 `${title} story is indexed`,
             ).toBe(true);
+            expect(
+                documentationEntries.some((entry) => entry.title === title),
+                `${title} generated docs entry is indexed`,
+            ).toBe(true);
+        }
+    });
+
+    test("showcase component stories and generated docs are indexed", () => {
+        for (const title of SHOWCASE_STORY_TITLES) {
+            const requiredStoryNames = [
+                "Default",
+                "Mobile Viewport",
+                ...(SHOWCASE_DIALOG_STORY_TITLES.includes(title)
+                    ? ["Closed", "Open"]
+                    : []),
+            ];
+            for (const storyName of requiredStoryNames) {
+                expect(
+                    stories.some(
+                        (entry) =>
+                            entry.title === title && entry.name === storyName,
+                    ),
+                    `${title} ${storyName.toLowerCase()} story is indexed`,
+                ).toBe(true);
+            }
             expect(
                 documentationEntries.some((entry) => entry.title === title),
                 `${title} generated docs entry is indexed`,

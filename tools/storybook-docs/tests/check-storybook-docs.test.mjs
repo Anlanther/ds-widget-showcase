@@ -357,6 +357,158 @@ test("follows docs section re-exports for widget docs inventories", () => {
     });
 });
 
+const VALID_SHOWCASE_STORY = `import type { Meta, StoryObj } from "@storybook/angular-vite";
+
+const meta: Meta = {
+    title: "Showcase/Apps/App Card",
+    parameters: {
+        docs: {
+            description: {
+                component: \`app-app-card renders an app tile.
+
+### When to use
+
+- Use in app lists.
+
+### When not to use
+
+- Use ds-card for generic content.
+
+### How to use
+
+- Set app and listen to open.
+
+### Related
+
+- apps/showcase/docs/apps-directory.md\`,
+            },
+        },
+    },
+};
+
+export default meta;
+export const Default = {};
+export const MobileViewport = {};
+`;
+
+function writeShowcaseComponent(
+    root,
+    relativePath,
+    source = "@Component({})\nexport class Demo {}\n",
+) {
+    writeFixture(root, relativePath, source);
+}
+
+test("accepts showcase components with valid stories and exemptions", () => {
+    withFixture((root) => {
+        writeShowcaseComponent(root, "apps/showcase/src/app/app.ts");
+        writeShowcaseComponent(root, "apps/showcase/src/app/shell/shell.ts");
+        writeShowcaseComponent(
+            root,
+            "apps/showcase/src/app/features/apps/apps-page.ts",
+        );
+        writeShowcaseComponent(
+            root,
+            "apps/showcase/src/app/features/apps/app-card/app-card.ts",
+        );
+        writeFixture(
+            root,
+            "apps/showcase/src/app/features/apps/app-card/app-card.stories.ts",
+            VALID_SHOWCASE_STORY,
+        );
+        assert.deepEqual(checkStorybookDocs(root), []);
+    });
+});
+
+test("reports missing showcase component stories", () => {
+    withFixture((root) => {
+        writeShowcaseComponent(
+            root,
+            "apps/showcase/src/app/features/apps/app-card/app-card.ts",
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(errors.includes("Showcase component story file is missing."));
+    });
+});
+
+test("reports showcase stories with bad title, headings or missing exports", () => {
+    withFixture((root) => {
+        writeShowcaseComponent(
+            root,
+            "apps/showcase/src/app/features/apps/components/app-editor-dialog/app-editor-dialog.ts",
+        );
+        writeFixture(
+            root,
+            "apps/showcase/src/app/features/apps/components/app-editor-dialog/app-editor-dialog.stories.ts",
+            `const meta = {
+                title: "Apps/App Editor Dialog",
+                parameters: {
+                    docs: {
+                        description: {
+                            component: "Missing headings.",
+                        },
+                    },
+                },
+            };
+            export default meta;
+            export const Default = {};
+            `,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(errors.includes('Story title must start with "Showcase/".'));
+        assert.ok(
+            errors.some((message) =>
+                message.includes("is missing required heading(s)"),
+            ),
+        );
+        assert.ok(
+            errors.some((message) =>
+                message.includes(
+                    "missing required story exports: MobileViewport, Closed, Open",
+                ),
+            ),
+        );
+    });
+});
+
+test("reports stale and malformed showcase story exemptions", () => {
+    withFixture((root) => {
+        writeShowcaseComponent(root, "apps/showcase/src/app/app.ts");
+        const errors = messages(checkStorybookDocs(root));
+        const exemptionErrors = errors.filter((message) =>
+            message.startsWith("Invalid showcase story exemption:"),
+        );
+        assert.ok(
+            exemptionErrors.some((message) =>
+                message.includes(
+                    "does not match an existing showcase @Component file",
+                ),
+            ),
+        );
+    });
+});
+
+test("reports storybook-only imports in showcase runtime code", () => {
+    withFixture((root) => {
+        writeShowcaseComponent(
+            root,
+            "apps/showcase/src/app/features/apps/app-card/app-card.ts",
+            `import { createMockAppCardItem } from "@showcase/storybook";\n@Component({})\nexport class Demo {}\n`,
+        );
+        writeFixture(
+            root,
+            "apps/showcase/src/app/features/apps/app-card/app-card.stories.ts",
+            VALID_SHOWCASE_STORY,
+        );
+        const errors = messages(checkStorybookDocs(root));
+        assert.ok(
+            errors.includes(
+                "Storybook-only imports must stay in *.stories.ts files.",
+            ),
+        );
+    });
+});
+
 test("reports missing widget docs files and headings", () => {
     withFixture((root) => {
         writeFixture(root, fixturePaths.widgetDocsMarkdown, "# Demo\n");

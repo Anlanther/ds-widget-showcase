@@ -22,6 +22,7 @@ These are common instructions for agents used in this project.
 - When testing a product end to end, inspect the UI critically and fix visible inconsistencies you encounter, even when they are unrelated to the current task.
 - Fix failing lint, failing tests, and flaky tests you encounter, even when they are unrelated to the current task.
 - Never guess spec paths: register every root spec in the owning project record's `e2eSuites`, then select and run affected suites with `npm run test:e2e:plan` and `npm run test:e2e:affected`.
+- Run `npm run storybook:docs:check` when changing design system stories, showcase component stories or story fixtures, showcase story exemptions, widget stories, widget Storybook docs, or widget docs markdown.
 
 ## Devcontainer and Networked Commands
 
