@@ -11,6 +11,9 @@
         "domain:core"
     ],
     "targets": {
+        "build": {
+            "dependsOn": []
+        },
         "e2e": {
             "executor": "nx:run-commands",
             "options": {

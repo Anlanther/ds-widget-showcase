@@ -1,6 +1,7 @@
 {
     "$schema": "./node_modules/nx/schemas/nx-schema.json",
     "analytics": false,
+    "parallel": 4,
     "plugins": [
         {
             "plugin": "@nx/eslint/plugin",
