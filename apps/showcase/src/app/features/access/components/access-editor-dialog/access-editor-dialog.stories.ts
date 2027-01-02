@@ -31,6 +31,7 @@ const meta: Meta<AccessEditorDialogStoryArgs> = {
     component: AccessEditorDialog,
     parameters: {
         docs: {
+            story: { inline: false, height: "680px" },
             description: {
                 component: `\`app-access-editor-dialog\` edits visibility audiences and read-only, locked, or hidden rules for an app or workspace inside a design system dialog.
 

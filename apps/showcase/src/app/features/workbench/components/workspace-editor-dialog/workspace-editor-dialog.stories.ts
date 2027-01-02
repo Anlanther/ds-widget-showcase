@@ -1,7 +1,4 @@
-import {
-    type Meta,
-    type StoryObj,
-} from "@storybook/angular-vite";
+import { type Meta, type StoryObj } from "@storybook/angular-vite";
 import {
     createMockWorkspaceConfig,
     workspaceEditorSaved,
@@ -19,6 +16,7 @@ const meta: Meta<WorkspaceEditorDialogStoryArgs> = {
     component: WorkspaceEditorDialog,
     parameters: {
         docs: {
+            story: { inline: false, height: "640px" },
             description: {
                 component: `\`app-workspace-editor-dialog\` creates or edits a workspace name, description, icon, and optional badge inside a design system dialog.
 

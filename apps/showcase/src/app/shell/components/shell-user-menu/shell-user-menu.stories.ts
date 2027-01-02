@@ -4,22 +4,24 @@ import {
     type StoryObj,
 } from "@storybook/angular-vite";
 import type { Provider } from "@angular/core";
-import { provideRouter } from "@angular/router";
 import {
     accessStoryProviders,
     authServiceStoryProviders,
     designSystemPreferencesStoryProviders,
+    routerStoryProviders,
     type AccessServiceStubOptions,
     type AuthServiceStubOptions,
 } from "../../../../../storybook";
 import { ShellUserMenu } from "./shell-user-menu";
 
-function shellUserMenuProviders(options: {
-    readonly access?: AccessServiceStubOptions;
-    readonly auth?: AuthServiceStubOptions;
-} = {}): Provider[] {
+function shellUserMenuProviders(
+    options: {
+        readonly access?: AccessServiceStubOptions;
+        readonly auth?: AuthServiceStubOptions;
+    } = {},
+): Provider[] {
     return [
-        provideRouter([]),
+        ...routerStoryProviders(),
         ...accessStoryProviders(options.access ?? {}),
         ...authServiceStoryProviders(options.auth ?? {}),
         ...designSystemPreferencesStoryProviders(),
@@ -59,9 +61,7 @@ export default meta;
 type Story = StoryObj<Record<string, never>>;
 
 export const Default: Story = {
-    decorators: [
-        applicationConfig({ providers: shellUserMenuProviders() }),
-    ],
+    decorators: [applicationConfig({ providers: shellUserMenuProviders() })],
 };
 
 export const SignedOut: Story = {
@@ -76,9 +76,7 @@ export const SignedOut: Story = {
 };
 
 export const MobileViewport: Story = {
-    decorators: [
-        applicationConfig({ providers: shellUserMenuProviders() }),
-    ],
+    decorators: [applicationConfig({ providers: shellUserMenuProviders() })],
     parameters: {
         viewport: { defaultViewport: "mobilePortrait" },
     },

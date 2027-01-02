@@ -33,6 +33,7 @@ const meta: Meta<WidgetEditorDialogStoryArgs> = {
     component: WidgetEditorDialog,
     parameters: {
         docs: {
+            story: { inline: false, height: "960px" },
             description: {
                 component: `\`app-widget-editor-dialog\` adds or edits a placed widget's name, description, tags, grid size, and frame presentation inside a design system dialog.
 

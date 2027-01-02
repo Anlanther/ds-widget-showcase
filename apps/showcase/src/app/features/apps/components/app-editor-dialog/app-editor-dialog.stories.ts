@@ -22,6 +22,7 @@ const meta: Meta<AppEditorDialogStoryArgs> = {
     component: AppEditorDialog,
     parameters: {
         docs: {
+            story: { inline: false, height: "760px" },
             description: {
                 component: `\`app-app-editor-dialog\` creates or edits a catalog app with name, description, category, tags, icon, and icon tone validation inside a design system dialog.
 

@@ -104,6 +104,7 @@ Use these title conventions:
 
 Add concise JSDoc to component and widget inputs that need descriptions in generated docs.
 Cover key states and variants, and include a mobile viewport story when the component or widget has compact behavior.
+Stories that open a modal overlay, such as `ds-dialog` or `ds-bottom-sheet`, set `parameters.docs.story` to `{ inline: false, height }` so the docs page renders each story in an isolated iframe and the overlay stays inside its preview area instead of stacking over the docs.
 
 ## Widget-kit component stories
 
@@ -132,6 +133,7 @@ Never import `@showcase/storybook` or `@storybook/*` from runtime showcase code;
 
 A showcase story meta sets `parameters.docs.description.component` with the same `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings as design system stories, exports `Default` and `MobileViewport`, and dialog components export `Closed` and `Open` as well.
 Wire component `output()` handlers to `fn()` spies from `apps/showcase/storybook/spies/` so interactions appear in the Actions panel, and provide fixture-backed stubs through `applicationConfig` so stories never call the backend or Module Federation.
+Provide routing to showcase stories through `routerStoryProviders()` from `@showcase/storybook`; never call `provideRouter([])`, because Angular's initial navigation matches the Storybook iframe URL and logs `NG04002`.
 
 ### Component story exemptions
 

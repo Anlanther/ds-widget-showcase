@@ -34,7 +34,7 @@
     (toggleMaximize)="toggleMaximize.emit()"
     (moveStart)="moveStart.emit($event)"
 >
-    @if (loadedComponent.value(); as remoteComponent) {
+    @if (remoteComponent(); as remoteComponent) {
     <ng-container
         [ngComponentOutlet]="remoteComponent"
         [ngComponentOutletInputs]="componentInputs()"

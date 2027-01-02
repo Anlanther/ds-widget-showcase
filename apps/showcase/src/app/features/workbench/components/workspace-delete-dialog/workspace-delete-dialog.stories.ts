@@ -1,7 +1,4 @@
-import {
-    type Meta,
-    type StoryObj,
-} from "@storybook/angular-vite";
+import { type Meta, type StoryObj } from "@storybook/angular-vite";
 import {
     createMockWorkspaceConfig,
     workspaceDeleteDialogConfirmed,
@@ -19,6 +16,7 @@ const meta: Meta<DeleteDialogStoryArgs> = {
     component: WorkspaceDeleteDialog,
     parameters: {
         docs: {
+            story: { inline: false, height: "400px" },
             description: {
                 component: `\`app-workspace-delete-dialog\` confirms deleting a workspace and warns that its widget placements and saved widget state are removed.
 

@@ -4,26 +4,28 @@ import {
     type StoryObj,
 } from "@storybook/angular-vite";
 import type { Provider } from "@angular/core";
-import { provideRouter } from "@angular/router";
 import {
     authServiceStoryProviders,
     oauthApiStoryProviders,
+    routerStoryProviders,
     type AuthServiceStubOptions,
     type OAuthApiStubOptions,
 } from "../../../../storybook";
 import { AuthorizePage } from "./authorize-page";
 
-function authorizeProviders(options: {
-    readonly auth?: AuthServiceStubOptions;
-    readonly oauth?: OAuthApiStubOptions;
-} = {}): Provider[] {
+function authorizeProviders(
+    options: {
+        readonly auth?: AuthServiceStubOptions;
+        readonly oauth?: OAuthApiStubOptions;
+    } = {},
+): Provider[] {
     return [
         ...authServiceStoryProviders({
             pendingAuthorization: true,
             ...options.auth,
         }),
         ...oauthApiStoryProviders(options.oauth ?? {}),
-        provideRouter([]),
+        ...routerStoryProviders(),
     ];
 }
 
@@ -60,9 +62,7 @@ export default meta;
 type Story = StoryObj<Record<string, never>>;
 
 export const Default: Story = {
-    decorators: [
-        applicationConfig({ providers: authorizeProviders() }),
-    ],
+    decorators: [applicationConfig({ providers: authorizeProviders() })],
 };
 
 export const LoadingPersonas: Story = {
@@ -108,9 +108,7 @@ export const AuthorizeError: Story = {
 };
 
 export const MobileViewport: Story = {
-    decorators: [
-        applicationConfig({ providers: authorizeProviders() }),
-    ],
+    decorators: [applicationConfig({ providers: authorizeProviders() })],
     parameters: {
         viewport: { defaultViewport: "mobilePortrait" },
     },
