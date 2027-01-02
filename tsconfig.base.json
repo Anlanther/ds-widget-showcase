@@ -66,6 +66,7 @@
                 "./libs/testing-utils/src/index.ts"
             ],
             "@workspace/storybook": ["./libs/widget-frame/storybook/index.ts"],
+            "@showcase/storybook": ["./apps/showcase/storybook/index.ts"],
             "@workspace/widget-plugin": ["./tools/widget-plugin/src/index.ts"]
         }
     },

@@ -15,6 +15,7 @@ const meta: Meta<BottomSheetStoryArgs> = {
     title: "Overlays/Bottom Sheet",
     parameters: {
         docs: {
+            story: { inline: false, height: "560px" },
             description: {
                 component: `\`ds-bottom-sheet\` from \`@design-system/overlays\` opens a modal bottom sheet through \`DsOverlayService\` with heading, subheading, header actions, footer slot, and dismiss controls.
 

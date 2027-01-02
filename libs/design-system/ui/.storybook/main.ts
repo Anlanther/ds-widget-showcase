@@ -14,6 +14,7 @@ const config: StorybookConfig = {
         "../../../widget-kit/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
         "../../../widget-frame/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
         "../../../../apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
+        "../../../../apps/showcase/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))",
     ],
     addons: ["@storybook/addon-docs"],
     framework: "@storybook/angular-vite",

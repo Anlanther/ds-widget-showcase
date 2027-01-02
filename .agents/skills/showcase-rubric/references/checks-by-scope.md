@@ -80,6 +80,7 @@ Record exact commands, pass or fail results, skipped checks and reasons.
 ### Host changes
 
 - Run `npx nx run-many -t lint,build -p showcase --skip-nx-cache`.
+- Run `npm run storybook:docs:check` and `npm run test:tools` when showcase component stories, story fixtures/providers or story exemptions changed, and run the Storybook build and deployed Storybook checks when showcase stories changed.
 - Run affected root specs from `docs/testing.md`, including shell, mobile, catalog, dialog, interop, lifecycle or visual suites as appropriate.
 - Run `npx nx run interop:check-docs` when host commands or interop docs change.
 - Run `npx nx run projects:check` when app seeds, ownership tags or shared package records change.

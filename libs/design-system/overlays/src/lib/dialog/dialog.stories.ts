@@ -22,6 +22,7 @@ const meta: Meta<DialogStoryArgs> = {
     title: "Overlays/Dialog",
     parameters: {
         docs: {
+            story: { inline: false, height: "720px" },
             description: {
                 component: `\`ds-dialog\` from \`@design-system/overlays\` opens a modal dialog through \`DsOverlayService\` with optional heading, description, resizable, maximizable, movable, frameless, and fill modes, header actions, and a footer slot.
 

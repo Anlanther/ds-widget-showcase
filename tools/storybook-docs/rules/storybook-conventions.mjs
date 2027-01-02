@@ -26,6 +26,12 @@ export const REQUIRED_WIDGET_DOC_HEADINGS = [
     "## Custom components",
 ];
 
+export const SHOWCASE_REQUIRED_STORY_EXPORTS = ["Default", "MobileViewport"];
+
+export const SHOWCASE_DIALOG_REQUIRED_STORY_EXPORTS = ["Closed", "Open"];
+
+export const SHOWCASE_STORY_TITLE_PREFIX = "Showcase/";
+
 export function missingHeadings(text, requiredHeadings) {
     const lines = new Set(text.split("\n").map((line) => line.trim()));
     return requiredHeadings.filter((heading) => !lines.has(heading));
@@ -51,6 +57,16 @@ export function missingWidgetStoryExports(exportedNames) {
     return REQUIRED_WIDGET_STORY_NAMES.filter(
         (name) => !exportedNames.has(name),
     );
+}
+
+export function missingShowcaseStoryExports(exportedNames, isDialog) {
+    const required = isDialog
+        ? [
+              ...SHOWCASE_REQUIRED_STORY_EXPORTS,
+              ...SHOWCASE_DIALOG_REQUIRED_STORY_EXPORTS,
+          ]
+        : SHOWCASE_REQUIRED_STORY_EXPORTS;
+    return required.filter((name) => !exportedNames.has(name));
 }
 
 export function missingWidgetDocHeadings(source) {

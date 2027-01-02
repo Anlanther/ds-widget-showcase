@@ -31,6 +31,12 @@
         "../../../../apps/widgets/**/storybook/**/*.js",
         "../../../../apps/widgets/**/storybook/**/*.jsx",
         "../../../../apps/widgets/**/storybook/**/*.mdx",
+        "../../../../apps/showcase/src/**/*.stories.ts",
+        "../../../../apps/showcase/src/**/*.stories.js",
+        "../../../../apps/showcase/src/**/*.stories.jsx",
+        "../../../../apps/showcase/src/**/*.stories.tsx",
+        "../../../../apps/showcase/src/**/*.stories.mdx",
+        "../../../../apps/showcase/storybook/**/*.ts",
         "*.js",
         "*.ts"
     ]

@@ -36,6 +36,7 @@ Read only the files a step needs.
 | `references/runtime-and-remote-loading.md` | Changing startup, runtime configuration, manifest or deployed catalogue discovery, remote registration, widget catalogue loading or loading and error states. |
 | `references/host-commands-and-dialogs.md`  | Changing `ShowcaseHostBridge`, host commands, navigation lock, notifications, widget dialogs or the access admin bridge.                                      |
 | `references/host-state-and-access.md`      | Adding or changing host state, persistence, preferences, access gating or catalog state wiring.                                                               |
+| `references/component-stories.md`          | Adding or updating showcase component Storybook stories, fixtures, providers, spies, or story exemptions.                                                     |
 | `templates/host-change-plan.md`            | Planning any host change before implementation.                                                                                                               |
 
 ## Ownership boundary
@@ -89,6 +90,7 @@ Ask before expanding scope beyond the approved request.
 - Compute widget feature access in `AccessService.widgetFeatureAccess()` from session widget feature decisions and widget access level, pass it through workspace slots, remote widgets, and widget dialogs, and edit widget feature policies in the access editor dialog.
 - Use `state-management` patterns for stores, signals, resources, persistence, backend sync, cleanup and logout reset.
 - Use `DateService` for all date and time behavior and `data-test` for new interactive surfaces.
+- Add or update the colocated `<component>.stories.ts` for every new or changed showcase component, or record an eligible exemption in `tools/storybook-docs/rules/component-story-exemptions.mjs`; follow `references/component-stories.md` and ADR 0026.
 - Preserve stable app IDs, workspace keys, placement IDs, routes, storage keys and backend revision checks.
 - Keep runtime configuration keys, manifest and catalogue loading, origin restrictions and revision pinning compatible; do not hand-edit generated files.
 - Coordinate app and workspace definitions with `app-creator` and widget contract or workbench presentation changes with `widget-manager`.
@@ -107,8 +109,12 @@ Run the checks that match the change, using non-interactive Nx flags:
 ```sh
 npx nx run-many -t lint -p showcase --skip-nx-cache
 npx nx run-many -t build -p showcase --skip-nx-cache
+npm run storybook:docs:check
+npm run test:tools
 npm run docs:check
 ```
+
+Run `npx nx run design-system:build-storybook` and `npm run test:deploy-storybook` when component stories, story fixtures/providers or Storybook configuration changed.
 
 Run `npx nx run interop:check-docs` when host commands, messages or channel docs change.
 Run `npx nx run projects:check` when app seeds, project records, ownership tags or shared package records change.

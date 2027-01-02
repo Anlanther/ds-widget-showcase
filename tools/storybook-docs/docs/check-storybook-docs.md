@@ -6,6 +6,10 @@ It runs through `npm run storybook:docs:check` and `npx nx run storybook-docs:ch
 ## Checks
 
 - Every `libs/design-system/**/*.stories.ts` meta sets `parameters.docs.description.component` to a non-empty string containing the `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings.
+- Every showcase `@Component` under `apps/showcase/src/app/**` has a colocated `<component>.stories.ts` file unless an entry in `rules/component-story-exemptions.mjs` exempts it for the `showcase` project.
+- Showcase stories use the `Showcase/` title prefix, set `parameters.docs.description.component` with the four required headings, export `Default` and `MobileViewport`, and dialog components (`*-dialog.ts`) also export `Closed` and `Open`.
+- Showcase story exemptions are per project, use the closed category list (`root-bootstrap`, `route-wrapper`, `integration-only`), require `reason`, `coverage`, and `owner`, and fail when they no longer match an existing `@Component` file.
+- Showcase runtime source under `apps/showcase/src` must not import `@showcase/storybook`, `@storybook/*`, or `storybook/*`; only story files may import story-only helpers.
 - Every publicly exported Angular component under `libs/widget-kit/**` has a colocated `<component-file>.stories.ts` story file, and a multi-component source file has a story file covering every exported component in that file.
 - Every `libs/widget-kit/**/*.stories.ts` meta sets `parameters.docs.description.component` to a non-empty string with the required headings and sets a title starting with `Widget Kit/`.
 - Widget-kit runtime code under `libs/widget-kit/**/src/` does not import `@storybook/*` or `@workspace/storybook`.
@@ -27,14 +31,16 @@ It runs through `npm run storybook:docs:check` and `npx nx run storybook-docs:ch
 Modules follow [tool-conventions.md](../../docs/tool-conventions.md) with checks, pure conventions and filesystem or parsing support.
 
 - `check-storybook-docs.mjs` is the CLI entry point and the `checkStorybookDocs` facade.
-- `checks/check-workspace.mjs` composes the design system story, widget-kit story, widget story and widget docs checks.
+- `checks/check-workspace.mjs` composes the design system story, showcase story, widget-kit story, widget story and widget docs checks.
 - `checks/check-design-system-stories.mjs` validates design system story meta descriptions and required headings.
+- `checks/check-showcase-stories.mjs` validates showcase component story coverage, titles, docs headings, required story exports, per-project exemptions and story-only imports.
 - `checks/check-widget-kit-stories.mjs` validates widget-kit component story coverage, titles, description headings and runtime Storybook import isolation.
 - `checks/check-widget-stories.mjs` validates required widget story exports.
 - `checks/check-widget-docs.mjs` validates widget Markdown headings and delegates inventory checks.
 - `checks/widget-docs-inventory.mjs` compares design system component inventories with widget source imports.
 - `checks/widget-custom-components.mjs` compares custom component entries with widget component folders and the root widget component.
 - `rules/storybook-conventions.mjs` owns the required headings, story names and widget-kit title prefix and pure heading, component coverage and title helpers.
+- `rules/component-story-exemptions.mjs` owns the per-project component story exemption registry.
 - `support/source-parsing.mjs` extracts story docs descriptions, story titles, story exports, component classes, design system imports and exported type names.
 - `support/widget-kit-components.mjs` discovers public component source files from widget-kit package entry points.
 - `support/inventory-parsing.mjs` extracts array object literals and follows relative re-exports for widget docs inventories.

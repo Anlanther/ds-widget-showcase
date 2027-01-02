@@ -133,6 +133,11 @@ export class RemoteWidget {
         { debugName: "remoteWidget.showRetry" },
     );
 
+    protected readonly remoteComponent = computed(
+        () => (this.error() ? undefined : this.loadedComponent.value()),
+        { debugName: "remoteWidget.remoteComponent" },
+    );
+
     protected readonly componentInputs = computed<Record<string, unknown>>(
         () => {
             const widget = this.widget();

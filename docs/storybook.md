@@ -47,6 +47,7 @@ Dedicated size stories keep an explicit `args: { size: "sm" }` or `args: { size:
 - `libs/widget-kit/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 - `libs/widget-frame/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 - `apps/widgets/**/storybook/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
+- `apps/showcase/src/**/*.@(mdx|stories.@(js|jsx|ts|tsx))`
 
 `libs/design-system/ui/.storybook/tsconfig.json` includes the matching TypeScript files, including widget story files, mocks, and docs under `storybook/` and widget-kit shared `storybook/` helper files.
 The Sass include path `libs/design-system/styles/scss` is configured on the `storybook` and `build-storybook` targets, and `preview.scss` includes the shared `ds.base-reset` alongside the Storybook body styles.
@@ -99,9 +100,11 @@ Use these title conventions:
 - Widget-kit stories use `Widget Kit/<Domain>/<Component>`.
 - Widget-frame stories use `Widget Frame/Widget Frame`.
 - Widget remote stories use `Widgets/<Domain>/<Group>/<Widget Name>`, for example `Widgets/Core/Data Display/Grid Demo`.
+- Showcase component stories use `Showcase/<Feature>/<Component Name>`, for example `Showcase/Apps/App Card` or `Showcase/Workbench/Workspace Sidebar`.
 
 Add concise JSDoc to component and widget inputs that need descriptions in generated docs.
 Cover key states and variants, and include a mobile viewport story when the component or widget has compact behavior.
+Stories that open a modal overlay, such as `ds-dialog` or `ds-bottom-sheet`, set `parameters.docs.story` to `{ inline: false, height }` so the docs page renders each story in an isolated iframe and the overlay stays inside its preview area instead of stacking over the docs.
 
 ## Widget-kit component stories
 
@@ -118,6 +121,27 @@ Widget-kit runtime code under `libs/widget-kit/**/src/` never imports `@storyboo
 Chart stories follow `chart-manager` and `libs/widget-kit/chart/docs/charts.md` and verify theme, density, credits, loading, and no-data behavior with no Highcharts console errors or warnings.
 Grid cell renderer and overlay stories use a story-only AG Grid harness with only the required modules, wire `GridActionContext.onCellAction` to an Actions spy, and treat AG Grid console errors and warnings as failures.
 `npm run storybook:docs:check` validates widget-kit component story coverage, titles, description headings, and runtime Storybook import isolation.
+
+## Showcase component stories
+
+Every showcase `@Component` under `apps/showcase/src/app/**` has a colocated `<component>.stories.ts` file that renders the real component and covers its key states and outputs.
+`apps/showcase/tsconfig.app.json` excludes `src/**/*.stories.ts`, so stories stay out of the production build, and `libs/design-system/ui/.storybook` discovers them through its `main.ts` glob and `tsconfig.json` includes.
+
+Story-only fixtures, provider stubs, spies, and play helpers live under `apps/showcase/storybook/`, outside `src/`, and are exposed through the `@showcase/storybook` path alias.
+The shared root re-exports `@workspace/storybook` interaction helpers and exports typed fixture factories per feature, along with signal-backed provider stubs for the showcase stores and services that components inject.
+Never import `@showcase/storybook` or `@storybook/*` from runtime showcase code; only `*.stories.ts` files may use story-only helpers.
+
+A showcase story meta sets `parameters.docs.description.component` with the same `### When to use`, `### When not to use`, `### How to use`, and `### Related` headings as design system stories, exports `Default` and `MobileViewport`, and dialog components export `Closed` and `Open` as well.
+Wire component `output()` handlers to `fn()` spies from `apps/showcase/storybook/spies/` so interactions appear in the Actions panel, and provide fixture-backed stubs through `applicationConfig` so stories never call the backend or Module Federation.
+Provide routing to showcase stories through `routerStoryProviders()` from `@showcase/storybook`; never call `provideRouter([])`, because Angular's initial navigation matches the Storybook iframe URL and logs `NG04002`.
+
+### Component story exemptions
+
+Some components cannot usefully render in isolation.
+A project may exempt a component in `tools/storybook-docs/rules/component-story-exemptions.mjs`, keyed by Nx project name (currently only `showcase`), with a closed category, a reason, a coverage reference, and an owning skill.
+Eligible categories are `root-bootstrap` for root and route shells that only wire providers and routing, `route-wrapper` for thin pages over storied components, and `integration-only` for flows that only make sense against real router, auth, or backend integration.
+Presentational components, cards, dialogs, panels, toolbars, menus, grids, and anything with inputs or outputs testable through fixtures are not eligible, and exemptions are expected to shrink as components gain storyable UI.
+The current showcase exemptions are `app.ts`, `shell.ts`, and `apps-page.ts`; stale or malformed entries fail `npm run storybook:docs:check`.
 
 ## Widget stories
 
@@ -203,4 +227,4 @@ npm run docs:check
 ```
 
 The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with the resizable, window frame, loading, mock data, and error stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Grid Demo resizable widget frame story render, the Chart Demo dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
-See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) for the tooling decision and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.
+See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) and [ADR 0026](./adr/0026-showcase-component-stories.md) for the tooling decisions and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.
