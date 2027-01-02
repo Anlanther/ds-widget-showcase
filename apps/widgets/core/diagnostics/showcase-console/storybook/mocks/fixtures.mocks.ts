@@ -57,7 +57,7 @@ export const SHOWCASE_CONSOLE_FIXTURE_TARGETS: HostAccessTargets = {
             ],
         },
     ],
-    widgetTypes: ["core-grid", "core-chart", "showcase-console"],
+    widgetTypes: ["grid-demo", "chart-demo", "showcase-console"],
 };
 
 export const SHOWCASE_CONSOLE_FIXTURE_PRINCIPALS: HostAccessPrincipals = {

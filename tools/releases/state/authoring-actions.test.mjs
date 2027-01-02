@@ -91,7 +91,7 @@ test("widget availability disables, restores and validates the audited control",
         registry: context.registry,
         hostProfile: context.hostProfile,
         environment: "development",
-        widgetType: "core-grid",
+        widgetType: "grid-demo",
         disabled: true,
         expectedCatalogueRevision: 1,
         reason: "Broken remote",
@@ -115,7 +115,7 @@ test("widget availability disables, restores and validates the audited control",
     assert.equal(disabled.catalogue.catalogueRevision, 2);
     assert.equal(
         disabled.catalogue.entries.find(
-            (entry) => entry.widgetType === "core-grid",
+            (entry) => entry.widgetType === "grid-demo",
         ).disabledReason,
         "Broken remote",
     );
@@ -148,7 +148,7 @@ test("widget availability disables, restores and validates the audited control",
             state: structuredClone(pristine),
             disabled: false,
         }).error,
-        'Widget "core-grid" is not disabled in environment "development".',
+        'Widget "grid-demo" is not disabled in environment "development".',
     );
     const invalidCatalogueState = structuredClone(state);
     const activeDescriptor = invalidCatalogueState.releases.descriptors.find(

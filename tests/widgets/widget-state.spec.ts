@@ -112,7 +112,7 @@ test.describe("persisted widget state", () => {
             page.getByTestId("shell-tab-core-dashboard"),
         ).toBeVisible();
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
-        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("grid-demo-root")).toBeVisible();
         await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 
         const filterWidget = page.locator('[data-test="cfilter-root"]:visible');
@@ -151,7 +151,7 @@ test.describe("persisted widget state", () => {
 
         await page.reload();
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
-        await expect(page.getByTestId("core-grid-root")).toBeVisible();
+        await expect(page.getByTestId("grid-demo-root")).toBeVisible();
         await expect(
             page
                 .locator('[data-test="cfilter-root"]:visible')

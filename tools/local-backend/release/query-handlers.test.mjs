@@ -11,8 +11,8 @@ import {
 test("release reads return descriptors, audit entries, pointers and availability records", async () => {
     const state = createReleaseState();
     state.disabledWidgets.entries = [
-        { environment: "development", widgetType: "core-grid" },
-        { environment: "preview", widgetType: "core-chart" },
+        { environment: "development", widgetType: "grid-demo" },
+        { environment: "preview", widgetType: "chart-demo" },
     ];
     const routes = createReleaseRoutesFor(createReleaseSession());
 
@@ -131,7 +131,7 @@ test("release reads return descriptors, audit entries, pointers and availability
     assert.deepEqual(disabled.body, {
         environment: "development",
         entries: [
-            { environment: "development", widgetType: "core-grid" },
+            { environment: "development", widgetType: "grid-demo" },
         ],
     });
 });
@@ -167,9 +167,9 @@ test("release catalogue reads filter hidden widgets for the session", async () =
     assert.equal(catalogue.body.environment, "development");
     assert.equal(catalogue.body.catalogueRevision, snapshot.catalogueRevision);
     const widgetTypes = catalogue.body.entries.map((entry) => entry.widgetType);
-    assert.ok(widgetTypes.includes("core-grid"));
+    assert.ok(widgetTypes.includes("grid-demo"));
     assert.equal(widgetTypes.includes("showcase-console"), false);
-    assert.ok(widgetTypes.includes("core-chart"));
+    assert.ok(widgetTypes.includes("chart-demo"));
     assert.ok(widgetTypes.includes("core-filter"));
     assert.equal(
         state.catalogues.snapshots.development.entries.length,

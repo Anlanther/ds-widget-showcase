@@ -68,6 +68,25 @@ export function createDsChartPalette(
 }
 
 /**
+ * Builds a sequential color axis from active design-system tokens for heatmap
+ * and other value-scaled series.
+ */
+export function createDsChartColorAxis(
+    tokens: DsThemeTokens,
+): Highcharts.ColorAxisOptions {
+    return {
+        minColor: tokens.colors.primarySubtle,
+        maxColor: tokens.colors.accent,
+        stops: [
+            [0, tokens.colors.primarySubtle],
+            [0.45, tokens.colors.primaryBorder],
+            [0.75, tokens.colors.primary],
+            [1, tokens.colors.accent],
+        ],
+    };
+}
+
+/**
  * Design-system aligned Highcharts theme and common chart rules.
  * Rebuild the theme and call `chart.update()` when tokens, colour scheme, or
  * density change; the WkChart component performs this automatically.
@@ -154,6 +173,14 @@ export function createDsChartTheme(
             },
         },
         credits: resolveCreditsOptions(options.credits, baseCredits),
+        colorAxis: createDsChartColorAxis(tokens),
+        pane: {
+            background: {
+                backgroundColor: "var(--ds-color-surface-sunken)",
+                borderColor: "var(--ds-color-border)",
+                borderWidth: 1,
+            },
+        },
         legend: {
             align: "left",
             verticalAlign: "bottom",
@@ -259,6 +286,34 @@ export function createDsChartTheme(
                 marker: {
                     radius: 4,
                     lineWidth: 0,
+                },
+            },
+            bubble: {
+                minSize: 8,
+                maxSize: 28,
+                marker: {
+                    lineWidth: 0,
+                },
+            },
+            gauge: {
+                dial: {
+                    backgroundColor: "var(--ds-color-primary)",
+                    borderColor: "var(--ds-color-border)",
+                },
+                pivot: {
+                    backgroundColor: "var(--ds-color-primary)",
+                    borderColor: "var(--ds-color-border)",
+                },
+                dataLabels: {
+                    style: dataLabelStyle,
+                },
+            },
+            heatmap: {
+                borderRadius: radiusSm,
+                borderWidth: 0,
+                dataLabels: {
+                    enabled: false,
+                    style: dataLabelStyle,
                 },
             },
         },

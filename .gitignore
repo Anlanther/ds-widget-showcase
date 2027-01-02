@@ -27,7 +27,6 @@ Thumbs.db
 # misc
 /coverage
 /lib
-/.worktrees
 /demo
 
 # Local tooling

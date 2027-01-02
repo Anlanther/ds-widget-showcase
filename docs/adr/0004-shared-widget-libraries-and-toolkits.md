@@ -60,10 +60,10 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 ### Highcharts chart toolkit
 
 - Add `@widget-kit/chart` with tags `scope:widgets` and `type:widget-lib`, register `@widget-kit/chart`, `highcharts`, `highcharts/esm/highcharts`, and the `accessibility` and `no-data-to-display` modules in `createSharedConfig()`.
-- Import Highcharts v13 ESM directly instead of `highcharts-angular`, import only shared required modules, and keep other modules opt-in per widget.
-- Expose `wk-chart` with `options: WkChartOptions`, optional `loading`, and a `chartInstance` output; defer creation while loading so persisted state restores after data exists; update on option or theme changes; reflow with `ResizeObserver`; destroy on destroy.
-- Build the palette from semantic tokens for light and dark schemes, provide `createDsChartTheme()` and `resolveChartOptions()` (scalars override, objects merge, series and colour arrays replace, responsive rules concatenate), and disable animations with reduced motion.
-- Keep Highcharts credits enabled by default with `WK_CHART_LICENSE_ACTIVE = false` as the single license switch, and allow `provideWkChartConfig({ credits: false })` when licensed.
+- Import Highcharts v13 ESM directly instead of `highcharts-angular`, register only shared required modules, and keep other Highcharts Core modules opt-in per chart through the `WkChart` `[modules]` input backed by lazy imports inside the toolkit.
+- Expose `wk-chart` with `options: WkChartOptions`, optional `modules`, optional `loading`, and a `chartInstance` output; defer creation while loading or opt-in modules load so persisted state restores after data exists; surface module load failures; update on option or theme changes; reflow with `ResizeObserver`; destroy on destroy.
+- Build the palette and sequential color axis from semantic tokens for light and dark schemes, provide `createDsChartTheme()`, `createDsChartColorAxis()`, and `resolveChartOptions()` (scalars override, objects merge, series and colour arrays replace, responsive rules concatenate), cover cartesian, pie, scatter, bubble, gauge, and heatmap defaults, and disable animations with reduced motion.
+- Keep Highcharts credits enabled by default with `WK_CHART_LICENSE_ACTIVE = false` as the single license switch, allow `provideWkChartConfig({ credits: false })` when licensed, and only register Highcharts Core modules marked for the `highcharts` product while no license is held so Stock, Maps, and Gantt modules stay excluded.
 - Require `createDsChartDateTimeLabelFormatter()` backed by `DateService` for datetime axes, and persist series, pie point, and x-axis zoom state per placement through `ChartStateController` and the generic widget state store.
 - Use `chart-manager` and `.github/instructions/charts-instructions.md` for chart work; leave the external `ag-dev` skill scoped to AG Grid and AG Charts.
 

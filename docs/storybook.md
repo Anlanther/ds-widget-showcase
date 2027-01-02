@@ -98,7 +98,7 @@ Use these title conventions:
 - Design-system stories use their existing category titles such as `Components/Button`, `Forms/Input`, or `Data/Paginator`.
 - Widget-kit stories use `Widget Kit/<Domain>/<Component>`.
 - Widget-frame stories use `Widget Frame/Widget Frame`.
-- Widget remote stories use `Widgets/<Domain>/<Group>/<Widget Name>`, for example `Widgets/Core/Data Display/Core Grid`.
+- Widget remote stories use `Widgets/<Domain>/<Group>/<Widget Name>`, for example `Widgets/Core/Data Display/Grid Demo`.
 
 Add concise JSDoc to component and widget inputs that need descriptions in generated docs.
 Cover key states and variants, and include a mobile viewport story when the component or widget has compact behavior.
@@ -148,11 +148,11 @@ A typical widget story renders the real widget inside the helper:
 ```ts
 render: (args) => ({
     props: {
-        component: CoreGrid,
+        component: GridDemo,
         host: createWidgetStoryHostInputs(
-            CORE_GRID_WIDGET_METADATA,
+            GRID_DEMO_WIDGET_METADATA,
             args,
-            { onAction: coreGridHostAction },
+            { onAction: gridDemoHostAction },
         ),
         frame: args,
         frameWidth: args.frameWidth,
@@ -178,7 +178,7 @@ Per-widget stories focus on content, metadata frame defaults, sizing, and dialog
 Every existing widget remote keeps this story set, its `storybook/mocks/` and `storybook/docs/` folders, and its `storybook/tsconfig.json` under its own `storybook/` folder.
 Do not duplicate behavior assertions from widget-local or showcase Playwright suites in stories; use the stories for visual inspection, docs, and Actions.
 
-See [widget-stories.md](../.agents/skills/widget-manager/references/widget-stories.md) for the widget story recipe and [core-grid.md](../apps/widgets/core/data-display/core-grid/docs/core-grid.md) for the Core Grid story set.
+See [widget-stories.md](../.agents/skills/widget-manager/references/widget-stories.md) for the widget story recipe and [grid-demo.md](../apps/widgets/core/data-display/grid-demo/docs/grid-demo.md) for the Grid Demo story set.
 
 ## Validation
 
@@ -202,5 +202,5 @@ npm run test:tools
 npm run docs:check
 ```
 
-The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with the resizable, window frame, loading, mock data, and error stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Core Grid resizable widget frame story render, the Core Chart dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
+The Storybook deployment gate in `tests/storybook/storybook.spec.ts` checks the manager page, that every widget story and generated docs entry is indexed with the resizable, window frame, loading, mock data, and error stories, that the theme, color scheme, and size globals reach `data-ds-theme`, `data-ds-color-scheme`, `data-ds-density`, and the inherited size token while an explicit component size overrides them, the Grid Demo resizable widget frame story render, the Chart Demo dialog context story render, the Core Doc Viewer PDF context story render, and that every story renders without page or console errors.
 See [ADR 0013](./adr/0013-storybook-docs-and-widget-stories.md) for the tooling decision and [storybook-instructions.md](../.github/instructions/storybook-instructions.md) for agent rules.

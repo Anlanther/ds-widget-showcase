@@ -25,7 +25,7 @@
             "label": "Typical Dashboard",
             "icon": "grid",
             "description": "Combine filters, data grids, and charts in a dashboard layout.",
-            "widgetTypes": ["core-filter", "core-grid", "core-chart"]
+            "widgetTypes": ["core-filter", "grid-demo", "chart-demo"]
         },
         {
             "key": "ai-demo",

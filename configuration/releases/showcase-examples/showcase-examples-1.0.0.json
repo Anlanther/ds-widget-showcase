@@ -27,17 +27,17 @@
   ],
   "widgets": [
     {
-      "widgetType": "core-chart",
-      "container": "widgets_core_chart",
+      "widgetType": "chart-demo",
+      "container": "widgets_chart_demo",
       "projectId": "showcase-examples",
       "version": "1.0.0",
-      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.0.0/remoteEntry.js",
+      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/chart-demo/1.0.0/remoteEntry.js",
       "digest": "sha256:34128b47b501af23f17d1880ed0ffdfeeb28bfcd141e1f2732850e37219ee00c",
-      "name": "Core Chart",
+      "name": "Chart Demo",
       "description": "Highcharts demo with shared design-system theming, chart rules, and persisted chart state.",
       "category": "Data",
       "tags": [
-        "core-chart",
+        "chart-demo",
         "highcharts",
         "charts",
         "data"
@@ -58,7 +58,7 @@
         "@interop/interop": "^0.0.0",
         "@shared-state/shared-state": "^0.0.0"
       },
-      "stateSchemaVersion": 1,
+      "stateSchemaVersion": 2,
       "frame": {
         "hideHeader": false,
         "transparentBackground": false
@@ -138,17 +138,17 @@
       }
     },
     {
-      "widgetType": "core-grid",
-      "container": "widgets_core_grid",
+      "widgetType": "grid-demo",
+      "container": "widgets_grid_demo",
       "projectId": "showcase-examples",
       "version": "1.0.0",
-      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.0.0/remoteEntry.js",
+      "remoteEntry": "http://localhost:4300/releases/widgets/showcase-examples/grid-demo/1.0.0/remoteEntry.js",
       "digest": "sha256:e789f42d80b71344c45bfb1cccbbcdfe01a65f0fa4be4eda1171204284598af2",
-      "name": "Core Grid",
+      "name": "Grid Demo",
       "description": "AG Grid demo with shared column rules, server paging, editing, persisted state, and widget actions.",
       "category": "Data",
       "tags": [
-        "core-grid",
+        "grid-demo",
         "ag-grid",
         "data",
         "editing"

@@ -1,0 +1,56 @@
+<div class="grid-demo-example" data-test="grid-demo-hr">
+    @if (store.loading()) {
+        <ds-empty-state
+            data-test="grid-demo-hr-loading"
+            [fill]="true"
+            [framed]="true"
+            [loading]="true"
+            loadingLabel="Loading employees"
+            heading="HR"
+            description="Loading employees..."
+        />
+    } @else if (store.error(); as error) {
+        <ds-empty-state
+            data-test="grid-demo-hr-error"
+            [fill]="true"
+            [framed]="true"
+            icon="alert-triangle"
+            tone="danger"
+            heading="Employees unavailable"
+            [description]="error"
+        >
+            <ds-button
+                variant="secondary"
+                size="sm"
+                data-test="grid-demo-hr-retry"
+                (clicked)="store.retry()"
+            >
+                Retry
+            </ds-button>
+        </ds-empty-state>
+    } @else {
+        <div class="grid-demo-example__grid" data-test="grid-demo-hr-grid">
+            <ag-grid-angular
+                class="grid-demo-example__ag"
+                [modules]="modules"
+                [theme]="gridTheme"
+                [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef"
+                [autoGroupColumnDef]="autoGroupColumnDef"
+                [rowData]="store.rows()"
+                [getRowId]="getRowId"
+                [getDataPath]="getDataPath"
+                [treeData]="true"
+                [groupDefaultExpanded]="-1"
+                [context]="gridContext"
+                [initialState]="store.initialState()"
+                [localeText]="gridLocaleText"
+                [tooltipShowDelay]="300"
+                [overlayComponentSelector]="overlayComponentSelector"
+                (gridReady)="onGridReady($event)"
+                (stateUpdated)="onStateUpdated($event)"
+                (cellValueChanged)="onCellValueChanged($event)"
+            />
+        </div>
+    }
+</div>

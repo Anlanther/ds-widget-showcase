@@ -1,0 +1,33 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+    height: 100%;
+    min-height: 0;
+}
+
+.grid-demo__layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-3);
+    height: 100%;
+    min-height: 0;
+}
+
+.grid-demo__toolbar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--ds-space-2);
+}
+
+.grid-demo__mode-selector {
+    max-width: 100%;
+    overflow-x: auto;
+    min-width: 0;
+    padding-bottom: var(--ds-space-1);
+}
+
+.grid-demo__spacer {
+    flex: 1 1 auto;
+}

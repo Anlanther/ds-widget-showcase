@@ -12,10 +12,10 @@ const WIDGET_PROJECTS = [
     "widgets-send-message",
     "widgets-message-logger",
     "widgets-showcase-console",
-    "widgets-core-grid",
+    "widgets-grid-demo",
     "widgets-core-filter",
     "widgets-core-chat",
-    "widgets-core-chart",
+    "widgets-chart-demo",
     "widgets-core-doc-viewer",
 ];
 const RELEASE_DESCRIPTORS = [

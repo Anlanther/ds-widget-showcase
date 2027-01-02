@@ -44,7 +44,7 @@ The deterministic catalogue startup metric asserts that opening a workspace requ
 
 The deployed host loads catalogue metadata without executing remotes, registers only approved non-disabled remote entries, and loads a widget component only when that placement renders.
 A failed widget remote renders the retryable `widget-loading-error` placeholder in that placement while sibling widgets and unrelated workspaces continue rendering; the `RemoteWidget` template checks the resource error state before reading its value so a failed resource cannot throw during change detection.
-`tests/release/release-resilience.spec.ts` proves that only the widget remotes used by activated workspaces are requested, a failed `core-chart` remote leaves sibling widgets and other workspaces usable, and retry recovers the remote after the failure clears.
+`tests/release/release-resilience.spec.ts` proves that only the widget remotes used by activated workspaces are requested, a failed `chart-demo` remote leaves sibling widgets and other workspaces usable, and retry recovers the remote after the failure clears.
 
 ## Review responsibilities
 

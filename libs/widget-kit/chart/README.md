@@ -1,6 +1,6 @@
 # widget-kit-chart
 
-Design-system themed Highcharts toolkit for showcase widgets: shared chart theme and option rules, `WkChart` component, date axis formatting, credits configuration, and persisted chart state.
+Design-system themed Highcharts toolkit for showcase widgets: shared chart theme and option rules, `WkChart` component with opt-in module loading, color axis helper, date axis formatting, credits configuration, and persisted chart state.
 Published as `@widget-kit/chart`.
 
 ## Documentation

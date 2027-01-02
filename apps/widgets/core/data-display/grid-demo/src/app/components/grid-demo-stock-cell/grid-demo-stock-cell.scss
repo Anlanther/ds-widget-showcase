@@ -1,0 +1,25 @@
+@use "index" as ds;
+
+:host {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    width: 100%;
+}
+
+.grid-demo-stock-cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: var(--ds-line-height-tight);
+}
+
+.grid-demo-stock-cell__available {
+    color: var(--ds-color-text);
+    font-weight: var(--ds-font-weight-medium);
+}
+
+.grid-demo-stock-cell__text {
+    color: var(--ds-color-text-muted);
+    font-size: var(--ds-font-size-xs);
+}

@@ -74,11 +74,11 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         const buildRoot = path.join(tempRoot, "build");
         const outputRoot = path.join(tempRoot, "output");
         const widgetTypes = [
-            "core-chart",
+            "chart-demo",
             "core-chat",
             "core-doc-viewer",
             "core-filter",
-            "core-grid",
+            "grid-demo",
             "message-logger",
             "receive-message",
             "send-message",
@@ -94,8 +94,8 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
                 ),
             ]),
         );
-        const creditRatingsDirectory = buildDirectories["core-chart"];
-        const securitySearchDirectory = buildDirectories["core-grid"];
+        const creditRatingsDirectory = buildDirectories["chart-demo"];
+        const securitySearchDirectory = buildDirectories["grid-demo"];
         const releasesBefore = snapshotDirectory(
             path.join(workspaceRoot, "configuration", "releases"),
         );
@@ -151,7 +151,7 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
             widgetTypes,
         );
         const creditManifest = manifest.widgets.find(
-            (widget) => widget.widgetType === "core-chart",
+            (widget) => widget.widgetType === "chart-demo",
         );
         assert.equal(
             creditManifest.digest,
@@ -159,10 +159,10 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         );
         assert.equal(
             creditManifest.plannedRemoteEntry,
-            "https://widgets.mock.invalid/widgets/mock/showcase-examples/core-chart/2.0.0-mock.9/remoteEntry.js",
+            "https://widgets.mock.invalid/widgets/mock/showcase-examples/chart-demo/2.0.0-mock.9/remoteEntry.js",
         );
         const securityManifest = manifest.widgets.find(
-            (widget) => widget.widgetType === "core-grid",
+            (widget) => widget.widgetType === "grid-demo",
         );
         assert.equal(
             securityManifest.digest,
@@ -174,7 +174,7 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
                     outputRoot,
                     "showcase-examples",
                     "widgets",
-                    "core-chart",
+                    "chart-demo",
                     "2.0.0-mock.9",
                     "index.html",
                 ),
@@ -196,13 +196,13 @@ test("mock publisher writes manifest, proposed descriptor and staged assets with
         );
         assert.equal(
             descriptor.widgets[0].remoteEntry,
-            "https://widgets.mock.invalid/widgets/mock/showcase-examples/core-chart/2.0.0-mock.9/remoteEntry.js",
+            "https://widgets.mock.invalid/widgets/mock/showcase-examples/chart-demo/2.0.0-mock.9/remoteEntry.js",
         );
 
         const summary = formatDeployedProjectSummary(result);
         assert.match(summary, /Widgets deployed to mock: showcase-examples/);
-        assert.match(summary, /core-chart/);
-        assert.match(summary, /widgets-core-chart/);
+        assert.match(summary, /chart-demo/);
+        assert.match(summary, /widgets-chart-demo/);
         assert.match(summary, /sha256:/);
         assert.match(summary, /https:\/\/widgets\.mock\.invalid/);
 
@@ -239,11 +239,11 @@ test("mock publisher rejects missing widget build outputs", () => {
                 assert.match(error.message, /build output verification failed/);
                 assert.match(
                     error.message,
-                    /Built widget assets for "core-chart" are missing/,
+                    /Built widget assets for "chart-demo" are missing/,
                 );
                 assert.match(
                     error.message,
-                    /Built widget assets for "core-grid" are missing/,
+                    /Built widget assets for "grid-demo" are missing/,
                 );
                 return true;
             },
@@ -303,7 +303,7 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
     withTempDirectory((tempRoot) => {
         const buildRoot = path.join(tempRoot, "build");
         writeWidgetBuild(buildRoot, "missing-widget", "missing");
-        writeWidgetBuild(buildRoot, "core-chart", "credit");
+        writeWidgetBuild(buildRoot, "chart-demo", "credit");
         const unknownWidgetPlan = {
             ...plan,
             projects: [
@@ -338,7 +338,7 @@ test("deploy rejects invalid plans, missing projects and unknown widget types", 
                     widgets: [
                         {
                             ...plan.projects[0].widgets[0],
-                            widgetType: "core-chart",
+                            widgetType: "chart-demo",
                             version: "not-semver",
                         },
                     ],

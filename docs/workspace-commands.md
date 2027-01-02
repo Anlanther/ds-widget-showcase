@@ -84,8 +84,8 @@ Run widget-local Playwright tests:
 
 ```sh
 npx nx run widgets-core-filter:e2e
-npx nx run widgets-core-grid:e2e
-npx nx run widgets-core-chart:e2e
+npx nx run widgets-grid-demo:e2e
+npx nx run widgets-chart-demo:e2e
 npx nx run widgets-showcase-console:e2e
 ```
 
@@ -235,7 +235,7 @@ Resolve a widget deployment plan and run a local mock deployment after building 
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --domain core --json
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --app core-dashboard --plan deployment-plan.json
 node tools/deploy/resolve-widget-deployment.mjs --environment mock --project showcase-examples --json
-NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p widgets-core-grid,widgets-core-chart
+NX_TUI=false NX_DAEMON=false npx nx run-many -t build -p widgets-grid-demo,widgets-chart-demo
 node tools/deploy/deploy-widgets.mjs --plan deployment-plan.json --project showcase-examples --environment mock
 ```
 

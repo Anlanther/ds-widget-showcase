@@ -7,7 +7,8 @@ Applies to widget charts, chart options, chart theming, chart state, Highcharts 
 - Render charts with `<wk-chart>` from `@widget-kit/chart`; do not construct Highcharts charts or import Highcharts runtime modules directly in widgets.
 - Use `WkChartOptions` and `WkChartInstance` exported from `@widget-kit/chart` instead of importing Highcharts types in widget code.
 - Do not add a second chart wrapper, chart directive, or global Highcharts setup.
-- Keep Highcharts module imports inside `libs/widget-kit/chart/src/lib/chart/chart-modules.ts` unless a widget needs an opt-in module; add any opt-in module to the shared config using its exact ESM specifier.
+- Keep Highcharts module imports inside `libs/widget-kit/chart`; widgets opt into extra modules through the `WkChart` `[modules]` input (`more` for gauge and bubble, `heatmap` for heatmap) instead of importing Highcharts modules directly.
+- Add every opt-in module and its exact ESM specifier to `libs/widget-kit/chart/src/lib/chart/wk-chart-modules.ts` and `createSharedConfig()`.
 - Import only the modules a chart needs; do not register a global Highcharts module bundle.
 - Put widget chart options in a pure builder under `src/app/state/` and give each series a stable `id`.
 
@@ -22,6 +23,7 @@ Applies to widget charts, chart options, chart theming, chart state, Highcharts 
 
 - Keep Highcharts credits enabled by default; do not disable them without a license.
 - `WK_CHART_LICENSE_ACTIVE` in `libs/widget-kit/chart/src/lib/config/wk-chart-config.ts` is the single license switch; flip it to `true` and rebuild when a license is acquired, or use `provideWkChartConfig({ credits: false })` for a runtime override.
+- Only use Highcharts Core modules marked for the `highcharts` product while no license is held; do not add Highcharts Stock, Maps, or Gantt modules.
 - Never add a runtime license key mechanism; Highcharts v13 does not use one.
 - Never remove, hide, or restyle credits to be unreadable in widget SCSS.
 

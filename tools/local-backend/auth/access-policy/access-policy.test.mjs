@@ -156,7 +156,7 @@ test("prunes policies for deleted apps and workspaces but keeps global widget ru
         policyFor({
             resource: {
                 kind: "widget",
-                widgetType: "core-grid",
+                widgetType: "grid-demo",
                 appId: "core-dashboard",
                 workspaceKey: "typical-dashboard",
             },

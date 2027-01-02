@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures/app-fixture";
 import { APP_URLS } from "../models/url.model";
 import type { AuthorizePage } from "../pages/authorize-page";
@@ -46,13 +46,22 @@ async function openDashboardWorkspace(
     await expect(page.getByTestId("shell-tab-core-dashboard")).toBeVisible();
     await page.getByTestId("wsidebar-nav-typical-dashboard").click();
     await expect(
-        page.getByTestId("core-grid-root").locator(".ag-row").first(),
+        page.getByTestId("grid-demo-root").locator(".ag-row").first(),
     ).toBeVisible({ timeout: 15000 });
+}
+
+async function selectChartMode(
+    page: Page,
+    chartRoot: Locator,
+    mode: string,
+): Promise<void> {
+    await chartRoot.getByTestId("chart-demo-mode-select").getByRole("combobox").click();
+    await page.locator(`[data-test="chart-demo-mode-${mode}"]:visible`).click();
 }
 
 async function clickOrderCell(page: Page, rowIndex = 0): Promise<void> {
     await page
-        .getByTestId("core-grid-root")
+        .getByTestId("grid-demo-root")
         .locator(".ag-row")
         .nth(rowIndex)
         .locator('.ag-cell[col-id="reference"]')
@@ -93,7 +102,7 @@ test.describe("widget dialogs", () => {
         await waitForWidgetRemotes();
     });
 
-    test("opens core-chart from a core-grid cell with order context", async ({
+    test("opens chart-demo from a grid-demo cell with order context", async ({
         page,
         authorizePage,
     }) => {
@@ -103,12 +112,12 @@ test.describe("widget dialogs", () => {
         const { dialog } = await dialogBox(page, "Order ORD-2026-1001");
         await expect(page.getByTestId("wdialog-root")).toHaveCount(1);
         await expect(dialog.getByTestId("wdialog-content")).toBeVisible();
-        await expect(dialog.getByTestId("core-chart-root")).toHaveCount(1);
+        await expect(dialog.getByTestId("chart-demo-root")).toHaveCount(1);
         await expect(dialog.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
         await expect(
-            dialog.getByTestId("core-chart-dialog-context"),
+            dialog.getByTestId("chart-demo-dialog-context"),
         ).toHaveText("Order ORD-2026-1001 - ACME");
         await expect(dialog.locator(".highcharts-subtitle")).toContainText(
             "Order ORD-2026-1001 - ACME",
@@ -173,12 +182,12 @@ test.describe("widget dialogs", () => {
         authorizePage,
     }) => {
         await openDashboardWorkspace(page, authorizePage);
-        await page.getByTestId("core-grid-edit").locator("button").click();
+        await page.getByTestId("grid-demo-edit").locator("button").click();
         await clickOrderCell(page);
         await expect(page.getByRole("dialog")).toHaveCount(0);
-        await page.getByTestId("core-grid-cancel").locator("button").click();
+        await page.getByTestId("grid-demo-cancel").locator("button").click();
 
-        const grid = page.getByTestId("core-grid-root");
+        const grid = page.getByTestId("grid-demo-root");
         await grid
             .locator(".ag-body-horizontal-scroll-viewport")
             .evaluate((element) => {
@@ -266,7 +275,7 @@ test.describe("widget dialogs", () => {
                 page.evaluate(() =>
                     Boolean(
                         document.activeElement?.closest(
-                            '[data-test="core-grid-root"]',
+                            '[data-test="grid-demo-root"]',
                         ),
                     ),
                 ),
@@ -341,7 +350,7 @@ test.describe("widget dialogs", () => {
 
         const result = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             title: "Stacked order dialog",
             context: {
                 orderId: "ord-1002",
@@ -357,7 +366,7 @@ test.describe("widget dialogs", () => {
         });
         await expect(stacked).toBeVisible();
         await expect(
-            stacked.getByTestId("core-chart-dialog-context"),
+            stacked.getByTestId("chart-demo-dialog-context"),
         ).toHaveText("Order ORD-2026-1002 - GLBX");
 
         await page.keyboard.press("Escape");
@@ -383,7 +392,7 @@ test.describe("widget dialogs", () => {
 
         const invalid = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             context: { orderId: 42 },
         });
         expect(invalid.ok).toBe(false);
@@ -410,7 +419,7 @@ test.describe("widget dialogs", () => {
             catalog.entryFor = (type: string) => {
                 const entry = original(type) as
                     Record<string, unknown> | undefined;
-                if (type === "core-chart" && entry) {
+                if (type === "chart-demo" && entry) {
                     return {
                         ...entry,
                         disabled: true,
@@ -422,7 +431,7 @@ test.describe("widget dialogs", () => {
         });
         const disabled = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
         });
         await page.evaluate(() => {
             const target = (
@@ -447,14 +456,11 @@ test.describe("widget dialogs", () => {
         await openDashboardWorkspace(page, authorizePage);
         await clickOrderCell(page);
         const { dialog } = await dialogBox(page, "Order ORD-2026-1001");
-        const chart = dialog.getByTestId("core-chart-root");
+        const chart = dialog.getByTestId("chart-demo-root");
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await chart
-            .getByTestId("core-chart-mode-order-mix")
-            .locator("button")
-            .click();
+        await selectChartMode(page, chart, "donut");
         const openStatus = chart
             .locator(".highcharts-legend-item")
             .filter({ hasText: "Open" });
@@ -500,7 +506,7 @@ test.describe("widget dialogs", () => {
         await expect(page.getByTestId("sconsole-root")).toBeVisible();
         const consoleDialog = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             title: "Console chart",
         });
         expect(consoleDialog).toEqual({ ok: true });
@@ -566,18 +572,15 @@ test.describe("widget dialogs", () => {
 
         const publisher = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
         });
         expect(publisher).toEqual({ ok: true });
-        const chartDialog = page.getByRole("dialog", { name: "Core Chart" });
-        const dialogChart = chartDialog.getByTestId("core-chart-root");
+        const chartDialog = page.getByRole("dialog", { name: "Chart Demo" });
+        const dialogChart = chartDialog.getByTestId("chart-demo-root");
         await expect(dialogChart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await dialogChart
-            .getByTestId("core-chart-mode-quote-volume")
-            .locator("button")
-            .click();
+        await selectChartMode(page, dialogChart, "column");
         const firstColumn = dialogChart
             .locator(".highcharts-series .highcharts-point")
             .first();
@@ -622,7 +625,7 @@ test.describe("widget dialogs", () => {
 
         const fixed = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             title: "Fixed dialog",
             movable: false,
         });
@@ -640,7 +643,7 @@ test.describe("widget dialogs", () => {
         await openDashboardWorkspace(page, authorizePage);
         const result = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             title: "Guarded dialog",
             confirmClose: true,
         });
@@ -670,18 +673,15 @@ test.describe("widget dialogs", () => {
             .click();
         const result = await executeCommand(page, {
             type: "widget.openDialog",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
         });
         expect(result).toEqual({ ok: true });
-        const dialog = page.getByRole("dialog", { name: "Core Chart" });
-        const chart = dialog.getByTestId("core-chart-root");
+        const dialog = page.getByRole("dialog", { name: "Chart Demo" });
+        const chart = dialog.getByTestId("chart-demo-root");
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
         });
-        await chart
-            .getByTestId("core-chart-mode-quote-volume")
-            .locator("button")
-            .click();
+        await selectChartMode(page, chart, "column");
         const firstPoint = chart
             .locator(".highcharts-series .highcharts-point")
             .first();

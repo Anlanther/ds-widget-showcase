@@ -62,7 +62,7 @@ The shared app catalog seeds per-workspace definitions with workspace keys, labe
 [app-catalog.seed.mjs](../../../tools/local-backend/catalog/seed.mjs) seeds `core-dashboard` with:
 
 - `widget-showcase-interactions` workspace: places `showcase-console`, `send-message`, `receive-message`, and `message-logger`.
-- `typical-dashboard` workspace: places `core-filter`, `core-grid`, and `core-chart`.
+- `typical-dashboard` workspace: places `core-filter`, `grid-demo`, and `chart-demo`.
 - `ai-demo` workspace: places `core-chat` and `core-doc-viewer`.
 
 Seeded catalog workspaces use IDs of the form `app:<appId>:<workspaceKey>`, for example `app:core-dashboard:typical-dashboard`.

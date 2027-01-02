@@ -1,0 +1,16 @@
+<section class="grid-demo-chart-panel__surface" [attr.data-test]="testId()">
+    <header class="grid-demo-chart-panel__header">
+        <h3 class="grid-demo-chart-panel__title">{{ title() }}</h3>
+        <ds-button
+            size="sm"
+            variant="ghost"
+            data-test="grid-demo-chart-close"
+            (clicked)="closed.emit()"
+        >
+            Close
+        </ds-button>
+    </header>
+    <div class="grid-demo-chart-panel__chart">
+        <wk-chart [options]="options()" [loading]="loading()" />
+    </div>
+</section>

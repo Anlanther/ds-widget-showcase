@@ -71,7 +71,7 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - Scaffold `storybook/<widget>.stories.ts` with the required stories, `storybook/<widget>.docs.ts`, `storybook/mocks/`, `storybook/docs/`, `docs/<widget>.md`, and `storybook/tsconfig.json` in the widget generator and cover them in generator tests.
 - Add static validation through `tools/storybook-docs/check-storybook-docs.mjs` and `npm run storybook:docs:check` for design system story docs headings, widget-kit component story coverage, titles, description headings and runtime Storybook import isolation, required widget story exports, widget docs inventories, and widget docs headings, with Node tests and fixtures.
 - Document Storybook conventions in `docs/storybook.md`, `docs/loading-states.md`, `docs/design-system-development.md`, `.github/instructions/storybook-instructions.md`, and the `ds-manager`, `widget-kit-manager` and `widget-manager` skills.
-- Extend `tests/storybook/storybook.spec.ts` for the indexed required widget stories per widget title, generated docs entries, the Core Grid resizable widget frame story, the indexed `Window Frame` stories, and the Core Chart and Core Doc Viewer dialog context stories.
+- Extend `tests/storybook/storybook.spec.ts` for the indexed required widget stories per widget title, generated docs entries, the Grid Demo resizable widget frame story, the indexed `Window Frame` stories, and the Chart Demo and Core Doc Viewer dialog context stories.
 
 ## Alternatives considered
 
@@ -106,6 +106,6 @@ A second Storybook target was already rejected in [ADR 0006](./0006-showcase-she
 - [widget-story-docs.ts](../../libs/widget-frame/storybook/widget-story-docs.ts)
 - [widget-story-interactions.ts](../../libs/widget-frame/storybook/widget-story-interactions.ts)
 - [interop-fixture.ts](../../libs/interop/storybook/interop-fixture.ts)
-- [core-grid.stories.ts](../../apps/widgets/core/data-display/core-grid/storybook/core-grid.stories.ts)
+- [grid-demo.stories.ts](../../apps/widgets/core/data-display/grid-demo/storybook/grid-demo.stories.ts)
 - [ADR 0004](./0004-shared-widget-libraries-and-toolkits.md)
 - [ADR 0006](./0006-showcase-shell-workbench-and-mobile.md)

@@ -1,0 +1,28 @@
+@use "index" as ds;
+
+:host {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.grid-demo-contact-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-space-1);
+}
+
+.grid-demo-contact-cell__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ds-control-height);
+    min-height: var(--ds-control-height);
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-color-primary);
+}
+
+.grid-demo-contact-cell__link:focus-visible {
+    outline: 2px solid var(--ds-color-focus-ring);
+    outline-offset: 2px;
+}

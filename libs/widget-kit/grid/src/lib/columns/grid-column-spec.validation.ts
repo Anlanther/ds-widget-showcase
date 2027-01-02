@@ -32,11 +32,16 @@ export function validateGridColumnSpecs<TData>(
         if (!spec.header || spec.header.trim().length === 0) {
             errors.push(`Column "${spec.id}" needs a header.`);
         }
-        if (kindsOf(spec).includes("actions") && !spec.action) {
+        if (
+            kindsOf(spec).includes("actions") &&
+            !spec.action &&
+            (spec.actions ?? []).length === 0
+        ) {
             errors.push(`Action column "${spec.id}" needs an action descriptor.`);
         }
         if (
-            spec.editor?.kind === "select" &&
+            (spec.editor?.kind === "select" ||
+                spec.editor?.kind === "richSelect") &&
             (spec.editor.options ?? spec.options ?? []).length === 0
         ) {
             errors.push(

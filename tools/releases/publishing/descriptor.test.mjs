@@ -150,12 +150,12 @@ test("descriptorFromBuild builds a descriptor and rejects invalid projects", () 
         assert.equal(descriptor.projectId, "showcase-examples");
         assert.equal(descriptor.widgets.length, 9);
         const creditRatings = descriptor.widgets.find(
-            (widget) => widget.widgetType === "core-chart",
+            (widget) => widget.widgetType === "chart-demo",
         );
         assert.equal(
             creditRatings.digest,
             computeDirectoryDigest(
-                path.join(buildRoot, "core-chart", "browser"),
+                path.join(buildRoot, "chart-demo", "browser"),
             ),
         );
         assert.equal(
@@ -195,10 +195,10 @@ test("descriptorFromBuild builds a descriptor and rejects invalid projects", () 
         );
         assert.equal(
             readFileSync(
-                path.join(directory, "build/core-chart/browser/remoteEntry.js"),
+                path.join(directory, "build/chart-demo/browser/remoteEntry.js"),
                 "utf8",
             ),
-            "// core-chart\n",
+            "// chart-demo\n",
         );
         const invalidPath = path.join(directory, "invalid.json");
         writeFileSync(invalidPath, "[]");

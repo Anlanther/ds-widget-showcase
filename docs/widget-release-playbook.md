@@ -55,11 +55,11 @@ The release descriptor validator checks those fields against the host profile an
 ### 2. Build the widgets and run their registered suites
 
 Build every widget remote owned by the project.
-For `showcase-examples` the Nx project names include `widgets-core-grid` and `widgets-core-chart`:
+For `showcase-examples` the Nx project names include `widgets-grid-demo` and `widgets-chart-demo`:
 
 ```sh
-npx nx build widgets-core-grid
-npx nx build widgets-core-chart
+npx nx build widgets-grid-demo
+npx nx build widgets-chart-demo
 npm run test:visual -- tests/interop/interop.spec.ts
 ```
 
@@ -164,7 +164,7 @@ An incompatible descriptor or missing required test evidence is rejected before 
 ### Case D: Disable a widget without rolling back the project
 
 Disabling is for an availability incident when the project pointer should remain unchanged.
-A core maintainer sends `PUT /api/environments/development/disabled-widgets/core-chart` with the current catalogue revision:
+A core maintainer sends `PUT /api/environments/development/disabled-widgets/chart-demo` with the current catalogue revision:
 
 ```json
 {

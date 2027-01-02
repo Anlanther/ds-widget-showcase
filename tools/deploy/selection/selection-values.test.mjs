@@ -25,14 +25,14 @@ test("normalizes selection tokens, aliases and unconstrained selectors", () => {
             projects: ["showcase-examples"],
             apps: "core-dashboard",
             widgetGroups: "showcase-examples",
-            widgets: "core-chart, core-grid",
+            widgets: "chart-demo, grid-demo",
         }),
         {
             domain: ["core", "core"],
             project: ["showcase-examples"],
             app: ["core-dashboard"],
             widgetGroup: ["showcase-examples"],
-            widget: ["core-chart", "core-grid"],
+            widget: ["chart-demo", "grid-demo"],
         },
     );
     assert.deepEqual(normalizeWidgetSelection({ widget_group: "group" }), {

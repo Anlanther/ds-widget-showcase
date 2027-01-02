@@ -29,9 +29,9 @@ export async function openCoreDashboardApp(page: Page): Promise<void> {
 export async function openCoreDashboard(page: Page): Promise<void> {
     await openCoreDashboardApp(page);
     await page.getByTestId("wsidebar-nav-typical-dashboard").click();
-    await expect(page.getByTestId("core-grid-root")).toBeVisible();
+    await expect(page.getByTestId("grid-demo-root")).toBeVisible();
     await expect(
-        page.getByTestId("core-grid-root").locator(".ag-row").first(),
+        page.getByTestId("grid-demo-root").locator(".ag-row").first(),
     ).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("wframe-loading")).toHaveCount(0);
 }
@@ -41,9 +41,9 @@ export async function verifyCoreDashboardWidgets(page: Page): Promise<void> {
         page.locator('[data-test="cfilter-root"]:visible'),
     ).toBeVisible();
     await expect(
-        page.locator('[data-test="core-grid-root"]:visible'),
+        page.locator('[data-test="grid-demo-root"]:visible'),
     ).toBeVisible();
-    const chart = page.locator('[data-test="core-chart-root"]:visible');
+    const chart = page.locator('[data-test="chart-demo-root"]:visible');
     await expect(chart).toHaveCount(1);
     await expect(chart.locator(".highcharts-root")).toBeVisible({
         timeout: 20000,

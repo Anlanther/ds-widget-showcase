@@ -43,7 +43,7 @@ The shell composes `features/apps`, `features/widget-lifecycle`, and `features/w
 
 | Seeded app       | Slug             | Workspace keys                                                 | Widget types                                                                                                                                      |
 | ---------------- | ---------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core-dashboard` | `core-dashboard` | `widget-showcase-interactions`, `typical-dashboard`, `ai-demo` | `showcase-console`, `send-message`, `receive-message`, `message-logger`, `core-filter`, `core-grid`, `core-chart`, `core-chat`, `core-doc-viewer` |
+| `core-dashboard` | `core-dashboard` | `widget-showcase-interactions`, `typical-dashboard`, `ai-demo` | `showcase-console`, `send-message`, `receive-message`, `message-logger`, `core-filter`, `grid-demo`, `chart-demo`, `core-chat`, `core-doc-viewer` |
 
 Hidden apps are filtered out by `GET /api/apps` and filtered again in the Directory and My apps views, locked apps stay visible as disabled cards with a lock reason, read-only apps stay openable with a read-only indicator, and apps with every workspace hidden are omitted; see [auth-and-access.md](./auth-and-access.md).
 

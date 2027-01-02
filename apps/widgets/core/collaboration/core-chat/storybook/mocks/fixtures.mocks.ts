@@ -10,7 +10,7 @@ export const CORE_CHAT_FIXTURE_EVENTS: readonly ChatStreamEvent[] = [
         type: "tool-result",
         id: "tool-1",
         name: "workspace.lookup",
-        result: "Core grid, Core chart, and Core filter are placed in the workspace.",
+        result: "Grid Demo, Chart Demo, and Core filter are placed in the workspace.",
         status: "complete",
     },
     {
@@ -27,7 +27,7 @@ export const CORE_CHAT_FIXTURE_EVENTS: readonly ChatStreamEvent[] = [
     },
     {
         type: "text-delta",
-        delta: "The workspace currently shows **Core grid**, **Core chart**, and **Core filter**.\n\n",
+        delta: "The workspace currently shows **Grid Demo**, **Chart Demo**, and **Core filter**.\n\n",
     },
     {
         type: "text-delta",

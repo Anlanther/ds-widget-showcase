@@ -45,4 +45,4 @@ npx nx run-many -t build -p widgets-showcase-console,showcase --skip-nx-cache
 
 Confirm the host loads metadata and widgets from the manifest and each remote build emits `remoteEntry.js` with its exposed modules.
 For deployed catalogue discovery, run `npm run test:release`, which loads immutable versioned assets through `GET /api/catalogues/development` and proves promotion, rollback, unavailable placeholders, only-used-widget loading and failed-remote isolation with retry without rebuilding the host.
-For core grid state persistence, action broadcast, and relay behaviour, see [tests/widgets/core-grid.spec.ts](../../../tests/widgets/core-grid.spec.ts).
+For grid demo state persistence, action broadcast, and relay behaviour, see [tests/widgets/grid-demo.spec.ts](../../../tests/widgets/grid-demo.spec.ts).

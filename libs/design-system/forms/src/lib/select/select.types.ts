@@ -4,6 +4,7 @@ export interface DsSelectOption {
     readonly description?: string;
     readonly icon?: string;
     readonly disabled?: boolean;
+    readonly testId?: string;
 }
 
 export type DsSelectValue = string | readonly string[] | null;

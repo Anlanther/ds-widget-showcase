@@ -18,6 +18,7 @@
         [class.ds-select__option--active]="i === activeIndex()"
         [class.ds-select__option--selected]="isSelected(option.value)"
         [class.ds-select__option--disabled]="option.disabled"
+        [attr.data-test]="option.testId ?? null"
         (click)="onOptionClick(option)"
         (pointermove)="onOptionPointerEnter(i, option)"
     >

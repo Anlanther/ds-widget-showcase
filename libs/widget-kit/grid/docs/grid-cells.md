@@ -30,7 +30,8 @@ The built-in `ds-boolean` rule assigns it automatically and centers the cell con
 
 ## Action cells
 
-`WkActionCellRenderer` renders a real `<button type="button">` for `actions` columns and invokes the widget's action handler through the AG Grid grid context.
+`WkActionCellRenderer` renders real `<button type="button">` controls for `actions` columns and invokes the widget's action handler through the AG Grid grid context.
+Use `actions` for multiple buttons with optional `tone: "danger"`, or the single `action` descriptor.
 Configure an action in the spec:
 
 ```ts
@@ -54,6 +55,12 @@ protected readonly gridContext: GridActionContext<Order> = {
 `GridCellActionEvent` includes `actionId`, `colId`, `rowId`, `value`, and `data`.
 The built-in action rule sets `suppressMouseEventHandling` so clicking the button does not select or edit the cell as well.
 The action column is non-sortable, non-editable, unfiltered, and has a minimum width of 150px.
+
+## Identity, sparkline, and rating cells
+
+`WkIdentityCellRenderer` renders a `ds-avatar` with primary and secondary text; configure `cellRendererParams` callbacks `primary`, `secondary`, `avatarName`, optional `icon`, and `tone`.
+`WkSparklineCellRenderer` renders a lightweight token-based SVG bar or area sparkline with `kind` and a `values` callback; no chart library or AG Charts dependency is needed.
+`WkRatingCellRenderer` renders design-system star icons with an accessible rating label and an optional `max`.
 
 ## Broadcasting grid actions to other widgets
 

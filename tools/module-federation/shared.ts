@@ -88,6 +88,10 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
             singleton: true,
             requiredVersion: "36.3.0",
         },
+        "ag-grid-enterprise": {
+            singleton: true,
+            requiredVersion: "36.3.0",
+        },
         highcharts: {
             singleton: true,
             requiredVersion: "13.1.1",
@@ -101,6 +105,14 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
             requiredVersion: "13.1.1",
         },
         "highcharts/esm/modules/no-data-to-display": {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
+        "highcharts/esm/highcharts-more": {
+            singleton: true,
+            requiredVersion: "13.1.1",
+        },
+        "highcharts/esm/modules/heatmap": {
             singleton: true,
             requiredVersion: "13.1.1",
         },

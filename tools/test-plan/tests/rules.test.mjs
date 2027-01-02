@@ -8,11 +8,11 @@ import {
     suiteIds,
 } from "./fixtures.mjs";
 
-const CORE_GRID_TARGET = {
-    projectName: "widgets-core-grid",
-    projectId: "widgets-core-grid",
-    directory: "apps/widgets/core/data-display/core-grid",
-    command: "npx nx run widgets-core-grid:e2e",
+const GRID_DEMO_TARGET = {
+    projectName: "widgets-grid-demo",
+    projectId: "widgets-grid-demo",
+    directory: "apps/widgets/core/data-display/grid-demo",
+    command: "npx nx run widgets-grid-demo:e2e",
 };
 
 function shellReadModel() {
@@ -46,12 +46,12 @@ function shellReadModel() {
                 owners: ["showcase-examples"],
                 specs: ["tests/widgets/widget-lifecycle.spec.ts"],
             }),
-            createSuite("widgets-core-grid", {
-                owners: ["widgets-core-grid"],
-                specs: ["tests/widgets/core-grid.spec.ts"],
+            createSuite("widgets-grid-demo", {
+                owners: ["widgets-grid-demo"],
+                specs: ["tests/widgets/grid-demo.spec.ts"],
             }),
         ],
-        widgetE2eTargets: [CORE_GRID_TARGET],
+        widgetE2eTargets: [GRID_DEMO_TARGET],
     });
 }
 
@@ -139,11 +139,11 @@ test("global workspace configuration changes select the full set", () => {
 });
 
 test("known spec paths select only their own suite", () => {
-    const changed = "tests/widgets/core-grid.spec.ts";
+    const changed = "tests/widgets/grid-demo.spec.ts";
     const plan = planFor(baseReadModel(), [changed]);
-    assert.deepEqual(suiteIds(plan), ["widgets-core-grid"]);
+    assert.deepEqual(suiteIds(plan), ["widgets-grid-demo"]);
     assert.deepEqual(plan.reasons, [
-        `${changed} changed directly -> widgets-core-grid`,
+        `${changed} changed directly -> widgets-grid-demo`,
     ]);
 });
 
@@ -152,10 +152,10 @@ test("lifecycle record changes select owning widget project and lifecycle suite"
     const known = planFor(model, ["configuration/widgets/grid.json"]);
     assert.deepEqual(suiteIds(known), [
         "widget-lifecycle",
-        "widgets-core-grid",
+        "widgets-grid-demo",
     ]);
     assert.deepEqual(known.reasons, [
-        "configuration/widgets/grid.json changes lifecycle record (widgets-core-grid) -> widgets-core-grid",
+        "configuration/widgets/grid.json changes lifecycle record (widgets-grid-demo) -> widgets-grid-demo",
         "configuration/widgets/grid.json changes lifecycle record (tests/widgets/widget-lifecycle.spec.ts) -> widget-lifecycle",
     ]);
     const unknown = planFor(model, ["configuration/widgets/unknown.json"]);
@@ -284,19 +284,19 @@ test("host and shared runtime changes select impacted and visual suites plus wid
         "shell",
         "visual",
         "widget-lifecycle",
-        "widgets-core-grid",
+        "widgets-grid-demo",
     ]);
     assert.deepEqual(
         plan.widgetE2e.map((target) => target.projectName),
-        ["widgets-core-grid"],
+        ["widgets-grid-demo"],
     );
     const reason = `${changed} changes the host or shared runtime`;
     assert.deepEqual(plan.reasons, [
         `${reason} -> shell`,
         `${reason} -> visual`,
         `${reason} -> widget-lifecycle`,
-        `${reason} -> widgets-core-grid`,
-        `${reason} -> widgets-core-grid:e2e`,
+        `${reason} -> widgets-grid-demo`,
+        `${reason} -> widgets-grid-demo:e2e`,
     ]);
 
     for (const changed of [
@@ -309,12 +309,12 @@ test("host and shared runtime changes select impacted and visual suites plus wid
         const sharedPlan = planFor(model, [changed]);
         assert.deepEqual(
             suiteIds(sharedPlan),
-            ["shell", "visual", "widget-lifecycle", "widgets-core-grid"],
+            ["shell", "visual", "widget-lifecycle", "widgets-grid-demo"],
             changed,
         );
         assert.deepEqual(
             sharedPlan.widgetE2e.map((target) => target.projectName),
-            ["widgets-core-grid"],
+            ["widgets-grid-demo"],
             changed,
         );
     }
@@ -329,10 +329,10 @@ test("host and shared runtime changes select impacted and visual suites plus wid
     ]) {
         const wide = planFor(model, [changed]);
         assert.ok(suiteIds(wide).includes("shell"), changed);
-        assert.ok(suiteIds(wide).includes("widgets-core-grid"), changed);
+        assert.ok(suiteIds(wide).includes("widgets-grid-demo"), changed);
         assert.ok(
             wide.widgetE2e.some(
-                (target) => target.projectName === "widgets-core-grid",
+                (target) => target.projectName === "widgets-grid-demo",
             ),
             changed,
         );
@@ -342,16 +342,16 @@ test("host and shared runtime changes select impacted and visual suites plus wid
         createReadModel({
             suites: [
                 createSuite("shell", { owners: ["showcase-examples"] }),
-                createSuite("widgets-core-grid", {
-                    owners: ["widgets-core-grid"],
+                createSuite("widgets-grid-demo", {
+                    owners: ["widgets-grid-demo"],
                 }),
             ],
-            widgetE2eTargets: [CORE_GRID_TARGET],
+            widgetE2eTargets: [GRID_DEMO_TARGET],
         }),
         ["apps/showcase/src/app/shell/components/shell-tabs/shell-tabs.ts"],
     );
     assert.ok(suiteIds(shellOnly).includes("shell"));
-    assert.ok(!suiteIds(shellOnly).includes("widgets-core-grid"));
+    assert.ok(!suiteIds(shellOnly).includes("widgets-grid-demo"));
     assert.deepEqual(shellOnly.widgetE2e, []);
 });
 
@@ -366,31 +366,31 @@ test("release surface changes select only release-tier suites", () => {
 });
 
 test("widget directory changes select owning project suites and local e2e target", () => {
-    const changed = "apps/widgets/core/data-display/core-grid/src/index.ts";
+    const changed = "apps/widgets/core/data-display/grid-demo/src/index.ts";
     const plan = planFor(baseReadModel(), [changed]);
-    assert.deepEqual(suiteIds(plan), ["widgets-core-grid"]);
+    assert.deepEqual(suiteIds(plan), ["widgets-grid-demo"]);
     assert.deepEqual(
         plan.widgetE2e.map((target) => target.projectName),
-        ["widgets-core-grid"],
+        ["widgets-grid-demo"],
     );
-    const reason = `${changed} changes widget apps/widgets/core/data-display/core-grid`;
+    const reason = `${changed} changes widget apps/widgets/core/data-display/grid-demo`;
     assert.deepEqual(plan.reasons, [
-        `${reason} (widgets-core-grid) -> widgets-core-grid`,
-        `${reason} -> widgets-core-grid:e2e`,
+        `${reason} (widgets-grid-demo) -> widgets-grid-demo`,
+        `${reason} -> widgets-grid-demo:e2e`,
     ]);
 });
 
 test("shared package changes select consumer suites or fall back to owner suites", () => {
     const model = baseReadModel();
     const consumers = planFor(model, ["libs/widget-kit/grid/src/index.ts"]);
-    assert.deepEqual(suiteIds(consumers), ["widgets-core-grid"]);
+    assert.deepEqual(suiteIds(consumers), ["widgets-grid-demo"]);
     assert.deepEqual(consumers.reasons, [
-        "libs/widget-kit/grid/src/index.ts changes shared package widget-kit-grid (tests/widgets/core-grid.spec.ts) -> widgets-core-grid",
+        "libs/widget-kit/grid/src/index.ts changes shared package widget-kit-grid (tests/widgets/grid-demo.spec.ts) -> widgets-grid-demo",
     ]);
     const owner = planFor(model, ["libs/widget-kit/empty/src/index.ts"]);
-    assert.deepEqual(suiteIds(owner), ["widgets-core-grid"]);
+    assert.deepEqual(suiteIds(owner), ["widgets-grid-demo"]);
     assert.deepEqual(owner.reasons, [
-        "libs/widget-kit/empty/src/index.ts changes shared package widget-kit-empty (widgets-core-grid) -> widgets-core-grid",
+        "libs/widget-kit/empty/src/index.ts changes shared package widget-kit-empty (widgets-grid-demo) -> widgets-grid-demo",
     ]);
 });
 

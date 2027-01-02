@@ -117,10 +117,12 @@ Register the modules that shared toolkit features depend on:
 `src/index.ts` exports the following groups:
 
 - Columns: `GridColumnSpec`, `GridColumnRule`, `GridColumnOption`, `GridEditorSpec`, `GridValidatorSpec`, `GridTooltipContent`, `GridTooltipDetail`, `GridTooltipBadge`, `isGridTooltipContent`, `BUILT_IN_GRID_COLUMN_RULES`, `resolveGridColumns`, `validateGridValue`, `validateGridColumnSpecs`, `applyGridColumnViewChanges`, and `applyGridColumnDefinitions`.
+  Column specs support `valueGetter`, `valueParser`, `cellClassRules`, group and pivot flags, aggregation, row drag, column group visibility, `actions` for multiple action-cell buttons, and the `richSelect` editor kind.
 - State: `GridStateController`, `gridStateKey`, `gridWidgetStatePrefix`, `PERSISTED_GRID_STATE_KEYS`, `selectPersistedGridState`, `sanitizePersistedGridState`, `buildGridStateSnapshot`, `parseGridStateSnapshot`, `serializeGridColumnSpecs`, `restoreGridColumnSpecs`, and `initialGridStateFromSnapshot`.
 - Editing: `GridEditController` and its edit record and bulk record types.
 - Data: `GridQuery`, `GridPage`, `GridFilter`, `translateAgGridFilterModel`, `GridInfiniteQueryController`, and `createServerSideDatasource`.
-- Cells and overlays: `WkStatusCellRenderer`, `WkBooleanCellRenderer`, `WkActionCellRenderer`, `WkGridTooltip`, `WkGridLoadingOverlay`, `WkGridNoRowsOverlay`, and `WkGridNoMatchingRowsOverlay`.
+- Cells and overlays: `WkStatusCellRenderer`, `WkBooleanCellRenderer`, `WkActionCellRenderer` (single or multiple actions), `WkIdentityCellRenderer`, `WkSparklineCellRenderer`, `WkRatingCellRenderer`, `WkGridTooltip`, `WkGridLoadingOverlay`, `WkGridNoRowsOverlay`, and `WkGridNoMatchingRowsOverlay`.
+- Licence initialisation: `initializeGridEnterpriseLicense()` from `libs/widget-kit/grid/src/lib/dev/grid-license.ts`.
 - Theming and pagination: `dsGridTheme`, `createDsGridTheme`, `refreshGridForDensity`, `DS_GRID_PAGINATION_PAGE_SIZES`, `DS_GRID_PAGINATION_PANELS`, `formatGridPaginationNumber`, `dsGridLocaleText`, and `dsGridPaginationConfig`.
 - Development validation: `enableGridDevValidations`.
 
@@ -206,17 +208,18 @@ When following a service documentation example that uses `rxResource()`, adapt t
 
 ## Enterprise licensing
 
-AG Grid Enterprise is not installed and grids use Community modules only.
-The codebase is prepared for later Enterprise adoption without committing a licence key.
+`ag-grid-enterprise@36.3.0` is installed and registered as a shared singleton in `createSharedConfig()`.
+AG Charts is not used by this workspace: do not import, register, or bundle `ag-charts-*`, `IntegratedChartsModule`, or `SparklinesModule`.
+Without an `AG_GRID_LICENSE_KEY` the Enterprise grids run in trial mode with a watermark and the standard licence console diagnostic; tests allow only that exact diagnostic and fail on all other AG Grid errors and warnings.
 
-When Enterprise is purchased:
+When a licence key is available:
 
-1. Install `ag-grid-enterprise@36.3.0` alongside `ag-grid-angular@36.3.0` and `ag-grid-community@36.3.0`.
-2. Add `"ag-grid-enterprise": { "singleton": true, "requiredVersion": "36.3.0" }` to `createSharedConfig()` in `tools/module-federation/shared.ts`.
-3. Provide `AG_GRID_LICENSE_KEY` through the environment or CI secret; never commit it.
-   `createFederationOverrides()` already defines `process.env.AG_GRID_LICENSE_KEY` at build time, and `AG_GRID_LICENSE_KEY` is inlined into the widget bundle.
-4. In each widget bootstrap that needs Enterprise features, import `LicenseManager` from `ag-grid-enterprise` and call `LicenseManager.setLicenseKey(process.env.AG_GRID_LICENSE_KEY ?? "")` when the key is non-empty.
-5. Import and register only the Enterprise modules each grid needs, alongside its existing Community modules.
-6. For server-side grids, replace the Infinite Row Model setup with the Server-Side Row Model and use `createServerSideDatasource()` from `@widget-kit/grid`.
+1. Provide `AG_GRID_LICENSE_KEY` through the environment or CI secret; never commit it.
+2. `createFederationOverrides()` defines `process.env.AG_GRID_LICENSE_KEY` at build time and inlines it into the widget bundle.
+3. Call `initializeGridEnterpriseLicense()` once when the widget module loads; it safely reads the key and calls `LicenseManager.setLicenseKey` from `ag-grid-enterprise` only when the key is non-empty.
+4. Import and register only the Enterprise modules each grid needs, alongside its existing Community modules.
+5. For server-side grids, replace the Infinite Row Model setup with the Server-Side Row Model and use `createServerSideDatasource()` from `@widget-kit/grid`.
+
+`ag-grid-enterprise` declares AG Charts packages as optional dependencies; they may appear in the install tree but must never be imported or bundled.
 
 See [grid-data.md](./grid-data.md) for the datasource adapter and [module-federation.md](../../../../apps/showcase/docs/module-federation.md) for shared runtime and environment details.

@@ -1,0 +1,52 @@
+@if (store.serverQuery.error()) {
+<ds-banner tone="danger" role="alert" data-test="grid-demo-server-error">
+    {{ store.serverQuery.error() }}
+    <ds-button
+        dsBannerAction
+        size="sm"
+        variant="secondary"
+        data-test="grid-demo-server-retry"
+        (clicked)="store.serverQuery.refresh()"
+    >
+        Retry
+    </ds-button>
+</ds-banner>
+}
+
+<div class="grid-demo__grid" data-test="grid-demo-server-grid">
+    <ag-grid-angular
+        data-test="grid-demo-server-ag"
+        class="grid-demo__ag"
+        [modules]="serverGridModules"
+        [theme]="gridTheme"
+        [columnDefs]="serverColumnDefs"
+        [defaultColDef]="defaultColDef"
+        [rowModelType]="'infinite'"
+        [datasource]="store.serverQuery.datasource"
+        [cacheBlockSize]="store.serverQuery.pageSize()"
+        [pagination]="true"
+        [paginationPageSize]="store.serverQuery.pageSize()"
+        [paginationPageSizeSelector]="paginationPageSizes"
+        [suppressPaginationPanel]="true"
+        [maxBlocksInCache]="2"
+        [loading]="store.serverQuery.loading()"
+        [getRowId]="getRowId"
+        [context]="gridContext()"
+        [initialState]="store.serverInitialState()"
+        [localeText]="gridLocaleText"
+        [tooltipShowDelay]="300"
+        [overlayComponentSelector]="overlayComponentSelector"
+        (gridReady)="grid.onServerGridReady($event)"
+        (cellClicked)="onCellClicked($event)"
+        (stateUpdated)="grid.onServerStateUpdated($event)"
+    />
+</div>
+
+<ds-paginator
+    data-test="grid-demo-paginator"
+    [length]="store.serverQuery.total()"
+    [pageIndex]="store.serverQuery.pageIndex()"
+    [pageSize]="store.serverQuery.pageSize()"
+    [pageSizeOptions]="paginationPageSizes"
+    (page)="onServerPage($event)"
+/>

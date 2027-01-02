@@ -49,14 +49,14 @@ test.describe("widget drag placement", () => {
         const before = await readSettledWorkspaceWidgets(workspacePage);
 
         await workspacePage.widgetMenu.open();
-        await workspacePage.widgetMenu.search("Core Chart");
+        await workspacePage.widgetMenu.search("Chart Demo");
         const target = await workspacePage.readGridCellPoint(
             8,
             4,
             WORKSPACE_ID,
         );
 
-        await workspacePage.widgetMenu.dragToPoint("core-chart", target, {
+        await workspacePage.widgetMenu.dragToPoint("chart-demo", target, {
             onMove: async () => {
                 await expect(
                     page.getByTestId("wmenu-drag-ghost"),
@@ -72,7 +72,7 @@ test.describe("widget drag placement", () => {
                 const widgets =
                     await workspacePage.readWorkspaceWidgets(WORKSPACE_ID);
                 const added = widgets.find(
-                    (widget) => widget.type === "core-chart",
+                    (widget) => widget.type === "chart-demo",
                 );
                 return added
                     ? { x: added.layout.x, y: added.layout.y }
@@ -94,7 +94,7 @@ test.describe("widget drag placement", () => {
         expect(
             (await workspacePage.readWorkspaceWidgets(WORKSPACE_ID)).some(
                 (widget) =>
-                    widget.type === "core-chart" &&
+                    widget.type === "chart-demo" &&
                     widget.layout.x === 8 &&
                     widget.layout.y === 10,
             ),
@@ -158,8 +158,8 @@ test.describe("widget drag placement", () => {
             .length;
 
         await workspacePage.widgetMenu.open();
-        await workspacePage.widgetMenu.search("Core Chart");
-        await workspacePage.widgetMenu.dragToPoint("core-chart", {
+        await workspacePage.widgetMenu.search("Chart Demo");
+        await workspacePage.widgetMenu.dragToPoint("chart-demo", {
             x: 100,
             y: 420,
         });
@@ -172,7 +172,7 @@ test.describe("widget drag placement", () => {
             4,
             WORKSPACE_ID,
         );
-        await workspacePage.widgetMenu.dragToPoint("core-chart", target, {
+        await workspacePage.widgetMenu.dragToPoint("chart-demo", target, {
             onMove: async () => {
                 await expect(
                     page.getByTestId("wsgrid-drop-preview"),
@@ -187,7 +187,7 @@ test.describe("widget drag placement", () => {
             (await workspacePage.readWorkspaceWidgets(WORKSPACE_ID)).length,
         ).toBe(initialCount);
 
-        await page.getByTestId("wmenu-add-core-chart").click();
+        await page.getByTestId("wmenu-add-chart-demo").click();
         await expect
             .poll(
                 async () =>

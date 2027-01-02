@@ -1,0 +1,18 @@
+<div class="grid-demo-contact-cell">
+    <a
+        class="grid-demo-contact-cell__link"
+        [href]="mailto()"
+        [attr.aria-label]="mailLabel()"
+    >
+        <ds-icon name="mail" size="sm" />
+    </a>
+    <a
+        class="grid-demo-contact-cell__link"
+        href="https://www.linkedin.com/company/ag-grid/"
+        target="_blank"
+        rel="noopener noreferrer"
+        [attr.aria-label]="linkedInLabel()"
+    >
+        <ds-icon name="external-link" size="sm" />
+    </a>
+</div>

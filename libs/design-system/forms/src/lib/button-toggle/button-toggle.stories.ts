@@ -10,7 +10,7 @@ const meta: Meta<DsButtonToggleGroup> = {
 
 ### When to use
 
-- Use for a mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and state is component-local, such as editable and server-paged grid modes.
+- Use for a short, mutually exclusive local mode or presentation choice inside one widget or toolbar where the destination does not change and state is component-local, such as editable and server-paged grid modes; use \`ds-select\` for long local mode lists that would overflow.
 
 ### When not to use
 

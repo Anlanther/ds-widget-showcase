@@ -12,7 +12,7 @@ The `INTEROP_MESSAGE_CATALOG` record is typed by `InteropMessageType`, so adding
 | `InteropMessageType.Info`                       | `message.info`                    | `InfoMessagePayload`                | `{ readonly text: string }`                                              | `info`    | General information for subscribers.                                 |
 | `InteropMessageType.Warning`                    | `message.warning`                 | `WarningMessagePayload`             | `{ readonly text: string }`                                              | `warning` | Something subscribers should review.                                 |
 | `InteropMessageType.Alert`                      | `message.alert`                   | `AlertMessagePayload`               | `{ readonly text: string }`                                              | `danger`  | Urgent message for subscribers.                                      |
-| `InteropMessageType.CoreDemo`                   | `core.demo.v1`                    | `CoreDemoPayload`                   | `{ readonly source: "core-grid" \| "core-chart"; readonly topic: string; readonly detail: string }` | `info`    | Structured core demo message for reference and messaging inspection. |
+| `InteropMessageType.CoreDemo`                   | `core.demo.v1`                    | `CoreDemoPayload`                   | `{ readonly source: "grid-demo" \| "chart-demo"; readonly topic: string; readonly detail: string }` | `info`    | Structured core demo message for reference and messaging inspection. |
 
 `INTEROP_MESSAGE_TYPES` lists the enum members in display order and is used by widgets that offer or subscribe to multiple types.
 `INTEROP_TEXT_MESSAGE_TYPES` lists only the text-payload message types for widgets such as Send Message, and `isTextInteropMessageType()` validates those selections.
@@ -64,10 +64,10 @@ channel.publish(
 
 ## `core.demo.v1`
 
-`InteropMessageType.CoreDemo` carries a `CoreDemoPayload` with a `source` of `core-grid` or `core-chart`, a non-empty `topic` string and a non-empty `detail` string.
+`InteropMessageType.CoreDemo` carries a `CoreDemoPayload` with a `source` of `grid-demo` or `chart-demo`, a non-empty `topic` string and a non-empty `detail` string.
 Its catalog definition uses the label `Core demo`, the icon `sparkles`, severity `info`, and the description `Structured core demo message for reference and messaging inspection.`
 Validate untrusted payloads with `isCoreDemoPayload()` before using their fields.
-The core grid and core chart widgets publish demo events with this contract as the reference pattern for future structured widget messages.
+The grid demo and chart demo widgets publish demo events with this contract as the reference pattern for future structured widget messages.
 
 ```ts
 import {
@@ -77,7 +77,7 @@ import {
 } from "@interop/interop";
 
 const payload = {
-    source: "core-grid",
+    source: "grid-demo",
     topic: "cell-action",
     detail: "Grid action on ORD-2026-1001",
 } as const;

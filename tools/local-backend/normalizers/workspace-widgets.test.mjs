@@ -4,10 +4,10 @@ import { normalizeWorkspaceWidgets } from "./workspace-widgets.mjs";
 
 function widget(overrides = {}) {
     return {
-        type: "core-grid",
+        type: "grid-demo",
         metadata: {
             uuid: "widget-1",
-            name: "Core Grid",
+            name: "Grid Demo",
             description: "Grid",
             tags: ["grid"],
         },

@@ -43,15 +43,15 @@ test("full runs select every suite and widget target with full-run reasons", () 
         "storybook",
         "visual",
         "widget-lifecycle",
-        "widgets-core-grid",
+        "widgets-grid-demo",
     ]);
     assert.deepEqual(
         plan.widgetE2e.map((target) => target.projectName),
-        ["widgets-core-grid"],
+        ["widgets-grid-demo"],
     );
     assert.equal(plan.reasons[0], "full run requested -> deployment");
     assert.ok(
-        plan.reasons.includes("full run requested -> widgets-core-grid:e2e"),
+        plan.reasons.includes("full run requested -> widgets-grid-demo:e2e"),
     );
 });
 
@@ -75,7 +75,7 @@ test("app configuration and widget paths take precedence over later rules", () =
         "storybook",
         "visual",
         "widget-lifecycle",
-        "widgets-core-grid",
+        "widgets-grid-demo",
     ]);
     assert.ok(
         plan.reasons.includes(
@@ -84,7 +84,7 @@ test("app configuration and widget paths take precedence over later rules", () =
     );
     assert.ok(
         plan.reasons.includes(
-            "libs/widget-kit/grid/src/index.ts changes shared package widget-kit-grid (tests/widgets/core-grid.spec.ts) -> widgets-core-grid",
+            "libs/widget-kit/grid/src/index.ts changes shared package widget-kit-grid (tests/widgets/grid-demo.spec.ts) -> widgets-grid-demo",
         ),
     );
 });
@@ -138,8 +138,8 @@ test("filterPlan returns the plan unchanged without a filter or with all", () =>
         changedPaths: ["apps/showcase/src/main.ts"],
         suites: [{ suiteId: "shell" }, { suiteId: "visual" }],
         widgetE2e: [
-            { projectName: "widgets-core-grid" },
-            { projectName: "widgets-core-chart" },
+            { projectName: "widgets-grid-demo" },
+            { projectName: "widgets-chart-demo" },
         ],
         reasons: [
             "apps/showcase/src/main.ts changes the host or shared runtime -> shell",
@@ -156,22 +156,22 @@ test("filterPlan keeps matching suites and widget targets and records the filter
         changedPaths: ["apps/showcase/src/main.ts"],
         suites: [{ suiteId: "shell" }, { suiteId: "visual" }],
         widgetE2e: [
-            { projectName: "widgets-core-grid" },
-            { projectName: "widgets-core-chart" },
+            { projectName: "widgets-grid-demo" },
+            { projectName: "widgets-chart-demo" },
         ],
         reasons: [
             "apps/showcase/src/main.ts changes the host or shared runtime -> shell",
         ],
     };
-    const filtered = filterPlan(plan, ["visual", "widgets-core-grid"]);
+    const filtered = filterPlan(plan, ["visual", "widgets-grid-demo"]);
     assert.deepEqual(filtered.suites, [{ suiteId: "visual" }]);
     assert.deepEqual(filtered.widgetE2e, [
-        { projectName: "widgets-core-grid" },
+        { projectName: "widgets-grid-demo" },
     ]);
     assert.deepEqual(filtered.changedPaths, ["apps/showcase/src/main.ts"]);
     assert.deepEqual(filtered.reasons, [
         "apps/showcase/src/main.ts changes the host or shared runtime -> shell",
-        "explicit suite filter: visual, widgets-core-grid",
+        "explicit suite filter: visual, widgets-grid-demo",
     ]);
 });
 
@@ -211,7 +211,7 @@ test("deployment tooling, release config and shared packages select their suites
 
     assert.ok(
         suiteIdsOf(realPlan(["libs/widget-kit/grid/src/index.ts"])).includes(
-            "widgets-core-grid",
+            "widgets-grid-demo",
         ),
     );
     assert.ok(
@@ -223,12 +223,12 @@ test("deployment tooling, release config and shared packages select their suites
 
 test("widget, host, app configuration and shared infrastructure select expected suites", () => {
     const widget = realPlan([
-        "apps/widgets/core/data-display/core-grid/src/app/widget.component.ts",
+        "apps/widgets/core/data-display/grid-demo/src/app/widget.component.ts",
     ]);
-    assert.ok(suiteIdsOf(widget).includes("widgets-core-grid"));
+    assert.ok(suiteIdsOf(widget).includes("widgets-grid-demo"));
     assert.ok(
         widget.widgetE2e.some(
-            (target) => target.projectName === "widgets-core-grid",
+            (target) => target.projectName === "widgets-grid-demo",
         ),
     );
 
@@ -251,20 +251,20 @@ test("widget, host, app configuration and shared infrastructure select expected 
 });
 
 test("known specs, lifecycle records, libraries and full runs keep their reasons", () => {
-    const spec = realPlan(["tests/widgets/core-grid.spec.ts"]);
-    assert.deepEqual(suiteIdsOf(spec), ["widgets-core-grid"]);
+    const spec = realPlan(["tests/widgets/grid-demo.spec.ts"]);
+    assert.deepEqual(suiteIdsOf(spec), ["widgets-grid-demo"]);
     assert.ok(
         spec.reasons.includes(
-            "tests/widgets/core-grid.spec.ts changed directly -> widgets-core-grid",
+            "tests/widgets/grid-demo.spec.ts changed directly -> widgets-grid-demo",
         ),
     );
 
-    const lifecycle = realPlan(["configuration/widgets/core-grid.json"]);
+    const lifecycle = realPlan(["configuration/widgets/grid-demo.json"]);
     assert.ok(suiteIdsOf(lifecycle).includes("widget-lifecycle"));
-    assert.ok(suiteIdsOf(lifecycle).includes("widgets-core-grid"));
+    assert.ok(suiteIdsOf(lifecycle).includes("widgets-grid-demo"));
     assert.ok(
         lifecycle.reasons.includes(
-            "configuration/widgets/core-grid.json changes lifecycle record (showcase-examples) -> shell",
+            "configuration/widgets/grid-demo.json changes lifecycle record (showcase-examples) -> shell",
         ),
     );
 
@@ -295,44 +295,44 @@ test("known specs, lifecycle records, libraries and full runs keep their reasons
 test("cli parses comma-separated changed paths and supports suite filtering", () => {
     const commaPlan = runCli([
         "--changed",
-        "docs/testing.md,apps/widgets/core/data-display/core-grid/src/app/widget.component.ts",
+        "docs/testing.md,apps/widgets/core/data-display/grid-demo/src/app/widget.component.ts",
         "--json",
     ]);
     assert.equal(commaPlan.status, 0, commaPlan.stderr);
     const plan = JSON.parse(commaPlan.stdout);
     assert.deepEqual(plan.changedPaths, [
         "docs/testing.md",
-        "apps/widgets/core/data-display/core-grid/src/app/widget.component.ts",
+        "apps/widgets/core/data-display/grid-demo/src/app/widget.component.ts",
     ]);
     assert.ok(
-        plan.suites.some((suite) => suite.suiteId === "widgets-core-grid"),
+        plan.suites.some((suite) => suite.suiteId === "widgets-grid-demo"),
     );
     assert.ok(
         plan.widgetE2e.some(
-            (target) => target.projectName === "widgets-core-grid",
+            (target) => target.projectName === "widgets-grid-demo",
         ),
     );
 
     const filtered = runCli([
         "--changed",
-        "apps/widgets/core/data-display/core-grid/src/app/widget.component.ts",
+        "apps/widgets/core/data-display/grid-demo/src/app/widget.component.ts",
         "--suite",
-        "widgets-core-grid",
+        "widgets-grid-demo",
         "--json",
     ]);
     assert.equal(filtered.status, 0, filtered.stderr);
     const filteredPlan = JSON.parse(filtered.stdout);
     assert.deepEqual(
         filteredPlan.suites.map((suite) => suite.suiteId),
-        ["widgets-core-grid"],
+        ["widgets-grid-demo"],
     );
     assert.deepEqual(
         filteredPlan.widgetE2e.map((target) => target.projectName),
-        ["widgets-core-grid"],
+        ["widgets-grid-demo"],
     );
     assert.ok(
         filteredPlan.reasons.includes(
-            "explicit suite filter: widgets-core-grid",
+            "explicit suite filter: widgets-grid-demo",
         ),
     );
 });

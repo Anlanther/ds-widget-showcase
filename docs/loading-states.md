@@ -38,7 +38,7 @@ When a widget renders loading, error, or empty content in place of its body, use
         [fill]="true"
         [framed]="true"
         [loading]="true"
-        heading="Core grid"
+        heading="Grid Demo"
         description="Loading mock orders..."
     />
     } @else if (errorMessage()) {

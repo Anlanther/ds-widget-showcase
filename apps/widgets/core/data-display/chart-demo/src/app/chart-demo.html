@@ -1,0 +1,57 @@
+<app-widget-content>
+
+    <div class="chart-demo__layout" data-test="chart-demo-layout">
+        <div class="chart-demo__toolbar" data-test="chart-demo-toolbar">
+            <ds-select
+                class="chart-demo__mode-select"
+                size="sm"
+                label="Chart type"
+                [options]="modeOptions"
+                [value]="store.mode()"
+                (changed)="onModeChanged($event)"
+                data-test="chart-demo-mode-select"
+            />
+        </div>
+
+        @if (store.error(); as error) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            icon="alert-triangle"
+            data-test="chart-demo-error"
+        >
+            {{ error }}
+            <ds-button
+                dsBannerAction
+                size="sm"
+                variant="secondary"
+                data-test="chart-demo-retry"
+                (clicked)="store.reload()"
+            >
+                Retry
+            </ds-button>
+        </ds-banner>
+        } @if (contextLabel(); as label) {
+        <p class="chart-demo__selection" data-test="chart-demo-dialog-context">
+            {{ label }}
+        </p>
+        } @if (selectedPoint(); as selection) {
+        <p class="chart-demo__selection" data-test="chart-demo-selection">
+            Selected {{ selection.pointName }} ({{ selection.seriesName }}): {{
+            selection.value }}
+        </p>
+        }
+
+        <div class="chart-demo__chart" data-test="chart-demo-chart">
+            @for (mode of modes; track mode) { @if (mode === store.mode()) {
+            <app-chart-demo-view
+                class="chart-demo__view"
+                [mode]="mode"
+                [chartKey]="chartKeys()[mode]"
+                [context]="dialogContext()"
+                (pointSelected)="onPointSelected($event)"
+            />
+            } }
+        </div>
+    </div>
+</app-widget-content>

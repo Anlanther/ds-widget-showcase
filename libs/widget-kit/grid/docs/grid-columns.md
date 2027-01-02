@@ -19,6 +19,8 @@ A `GridColumnSpec<TData>` contains:
 - `action` - action descriptor for action cells.
 - `tooltip` - `true`, a static string, a static `GridTooltipContent` object, or a callback receiving `{ data, value }` and returning a string, `GridTooltipContent`, or undefined.
 - Layout and presentation overrides: `width`, `minWidth`, `flex`, `align`, `filter`, `sortable`, `hide`, `pinned`, `valueFormatter`, `cellRenderer`, `cellRendererParams`, and `colDef`.
+- Behaviour and Enterprise passthroughs: `valueGetter`, `valueParser`, `cellClassRules`, `enableRowGroup`, `enablePivot`, `enableValue`, `aggFunc`, `rowDrag`, `columnGroupShow`, `action`, and `actions`.
+- The `richSelect` editor kind maps to `agRichSelectCellEditor` when `RichSelectModule` is registered; `select` keeps `agSelectCellEditor`.
 
 Keep callbacks such as `tooltip`, `editable`, `valueFormatter`, and `cellRenderer` in the widget's base specs.
 They are not serializable and are stripped when column definitions are persisted.

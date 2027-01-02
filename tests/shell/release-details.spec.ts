@@ -37,7 +37,7 @@ test.describe("shell release details", () => {
             dialog.getByTestId("shell-release-environment"),
         ).toHaveCount(0);
         await expect(
-            dialog.getByTestId("shell-release-widget-core-grid"),
+            dialog.getByTestId("shell-release-widget-grid-demo"),
         ).toBeVisible();
 
         await shellPage.closeReleaseDetails();

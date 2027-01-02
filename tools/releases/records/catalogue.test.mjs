@@ -6,7 +6,7 @@ import { NOW, fixtureContext } from "../state/release-test-helpers.mjs";
 test("catalogue entries carry grouping and frame config from release entries", () => {
     const { state, context } = fixtureContext();
     const entry = state.catalogues.snapshots.development.entries.find(
-        (candidate) => candidate.widgetType === "core-grid",
+        (candidate) => candidate.widgetType === "grid-demo",
     );
     assert.ok(entry);
     assert.equal(entry.domainId, "core");
@@ -19,7 +19,7 @@ test("catalogue entries carry grouping and frame config from release entries", (
     });
     const descriptor = structuredClone(state.releases.descriptors[0]);
     const widget = descriptor.widgets.find(
-        (candidate) => candidate.widgetType === "core-chart",
+        (candidate) => candidate.widgetType === "chart-demo",
     );
     widget.frame = { hideHeader: true, transparentBackground: true };
     const { snapshot, errors } = buildCatalogueSnapshot({
@@ -39,7 +39,7 @@ test("catalogue entries carry grouping and frame config from release entries", (
     assert.deepEqual(errors, []);
     assert.deepEqual(
         snapshot.entries.find(
-            (candidate) => candidate.widgetType === "core-chart",
+            (candidate) => candidate.widgetType === "chart-demo",
         ).metadata.frame,
         { hideHeader: true, transparentBackground: true },
     );

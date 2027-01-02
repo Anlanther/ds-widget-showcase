@@ -71,7 +71,7 @@ Story fixtures for shared demo services use their public fixture factories, for 
 
 ## Story file
 
-Use the title convention `Widgets/<Domain>/<Group>/<Widget Name>`, for example `Widgets/Core/Data Display/Core Grid`.
+Use the title convention `Widgets/<Domain>/<Group>/<Widget Name>`, for example `Widgets/Core/Data Display/Grid Demo`.
 Build `parameters.docs.description.component` from the widget documentation markdown exported by `storybook/docs/index.ts`; add concise JSDoc to the widget component or inputs when native docgen descriptions are useful.
 
 Typical meta and render:
@@ -148,7 +148,7 @@ Start each widget with a `ResizableWidgetFrame` story using the metadata default
 - `DialogContext`: for dialog-aware widgets, use `variant: "window"` with seeded identifiers in `dialogContext` so the widget renders its dialog context readout and scoped data.
 - `LoadingWorkspace`, `LoadingWindow`, `LoadingPreview`: frame `loading: true` in the `workspace`, `window`, and `preview` variants.
 - `LoadingContent`: a deterministic pending or deferred service stub from `providers.mocks.ts` so the widget's own `ds-empty-state` loading state renders the loading copy from `docs/loading-states.md`.
-- `LoadingAction`: only for widgets with an in-flight action, such as Core Grid save or paging and chat sending, using a deferred service stub.
+- `LoadingAction`: only for widgets with an in-flight action, such as Grid Demo save or paging and chat sending, using a deferred service stub.
 - `MockData`: realistic fixture data from the widget mock services with every host intent and content output wired to `fn()` spies in `spies.mocks.ts` so interactions appear in the Actions panel.
 - `ErrorWorkspace`, `ErrorWindow`: frame `error` state with `showRetry` wired to an `fn()` spy.
 - `ContentError`: a failing service override from `providers.mocks.ts` with Retry wired.

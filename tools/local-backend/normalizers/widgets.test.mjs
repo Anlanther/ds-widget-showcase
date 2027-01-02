@@ -10,12 +10,12 @@ import { normalizeWidgetCollapse } from "./widgets.mjs";
 test("accepts a map of widget types to booleans", () => {
     assert.deepEqual(
         normalizeWidgetCollapse({
-            "core-chart": true,
-            "core-grid": false,
+            "chart-demo": true,
+            "grid-demo": false,
         }),
         {
-            "core-chart": true,
-            "core-grid": false,
+            "chart-demo": true,
+            "grid-demo": false,
         },
     );
 });
@@ -24,7 +24,7 @@ test("rejects non-object payloads", () => {
     assert.throws(() => normalizeWidgetCollapse([]), /must be an object/);
     assert.throws(() => normalizeWidgetCollapse(null), /must be an object/);
     assert.throws(
-        () => normalizeWidgetCollapse("core-chart"),
+        () => normalizeWidgetCollapse("chart-demo"),
         /must be an object/,
     );
 });
@@ -39,7 +39,7 @@ test("rejects invalid keys and values", () => {
         /up to 128 characters/,
     );
     assert.throws(
-        () => normalizeWidgetCollapse({ "core-chart": "yes" }),
+        () => normalizeWidgetCollapse({ "chart-demo": "yes" }),
         /must be a boolean/,
     );
 });
@@ -58,10 +58,10 @@ test("rejects payloads over the entry limit", () => {
 test("defaults and normalizes user collapse state", () => {
     assert.deepEqual(defaultUserState().widgetCollapse, {});
     const normalized = normalizeUserState({
-        widgetCollapse: { "core-chart": true },
+        widgetCollapse: { "chart-demo": true },
     });
     assert.deepEqual(normalized.state.widgetCollapse, {
-        "core-chart": true,
+        "chart-demo": true,
     });
     const missing = normalizeUserState({});
     assert.deepEqual(missing.state.widgetCollapse, {});
@@ -72,8 +72,8 @@ test("catalog removal keeps type-scoped collapse preferences", () => {
         users: {
             alice: {
                 widgetCollapse: {
-                    "core-chart": true,
-                    "core-grid": true,
+                    "chart-demo": true,
+                    "grid-demo": true,
                 },
             },
         },
@@ -83,7 +83,7 @@ test("catalog removal keeps type-scoped collapse preferences", () => {
         workspaceIds: ["app:core-dashboard:typical-dashboard"],
     });
     assert.deepEqual(state.users.alice.widgetCollapse, {
-        "core-chart": true,
-        "core-grid": true,
+        "chart-demo": true,
+        "grid-demo": true,
     });
 });

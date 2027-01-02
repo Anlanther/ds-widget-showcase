@@ -13,6 +13,8 @@ Charts use design-system tokens for every visual value and update when the token
 - positive: `success`
 - negative: `danger`
 
+`createDsChartColorAxis(tokens)` builds a sequential color axis with stops from `primarySubtle`, `primaryBorder`, `primary`, and `accent` for heatmap and other value-scaled series.
+
 Light and dark palette entries receive the same active token values.
 Token library and color scheme changes flow through `DsDesignSystemService.tokens()`, so palette colors update deterministically instead of depending on system color preferences.
 The palette injects Highcharts CSS custom properties scoped to the chart, and SVG fills use those variables so colors update without rebuilding chart geometry.
@@ -27,6 +29,8 @@ The palette injects Highcharts CSS custom properties scoped to the chart, and SV
 - density tokens for spacing and font sizes
 - `reducedMotion` to disable chart and series animation
 - `credits` to control the licensing display
+- `colorAxis` and `pane` defaults for heatmap and gauge charts
+- gauge dial, pivot, and data label styling, bubble marker sizing, and heatmap borders
 
 Widget SCSS only sizes the chart host.
 Do not override Highcharts SVG styles or add `::ng-deep` and `!important` rules in widgets.
@@ -50,3 +54,4 @@ When a Highcharts license is acquired, set it to `true` and rebuild so every cha
 For a runtime or host-specific override, provide `provideWkChartConfig({ credits: false })` or pass partial `Highcharts.CreditsOptions`.
 Highcharts v13 does not use a runtime license key; disabling credits is the licensed configuration.
 Never disable credits without a license.
+The toolkit only registers Highcharts Core modules marked for the `highcharts` product, including `highcharts-more` and `heatmap`; separately licensed Highcharts Stock, Maps, and Gantt modules stay excluded until a license is held.

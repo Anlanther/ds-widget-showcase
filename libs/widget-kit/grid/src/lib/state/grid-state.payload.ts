@@ -251,6 +251,27 @@ function serializableColumnSpec<TData>(
     if (spec.action) {
         result["action"] = spec.action;
     }
+    if (spec.actions) {
+        result["actions"] = spec.actions;
+    }
+    if (spec.enableRowGroup !== undefined) {
+        result["enableRowGroup"] = spec.enableRowGroup;
+    }
+    if (spec.enablePivot !== undefined) {
+        result["enablePivot"] = spec.enablePivot;
+    }
+    if (spec.enableValue !== undefined) {
+        result["enableValue"] = spec.enableValue;
+    }
+    if (spec.aggFunc !== undefined && typeof spec.aggFunc === "string") {
+        result["aggFunc"] = spec.aggFunc;
+    }
+    if (spec.rowDrag !== undefined) {
+        result["rowDrag"] = spec.rowDrag;
+    }
+    if (spec.columnGroupShow !== undefined) {
+        result["columnGroupShow"] = spec.columnGroupShow;
+    }
     if (
         spec.tooltip === true ||
         typeof spec.tooltip === "string" ||

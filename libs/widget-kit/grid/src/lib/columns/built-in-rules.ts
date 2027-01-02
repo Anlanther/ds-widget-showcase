@@ -194,6 +194,8 @@ export const BUILT_IN_GRID_COLUMN_RULES: readonly GridColumnRule[] = [
             cellRendererParams: {
                 ...((colDef.cellRendererParams as object | undefined) ?? {}),
                 action: spec.action,
+                actions:
+                    spec.actions ?? (spec.action ? [spec.action] : []),
                 suppressMouseEventHandling: () => true,
             },
             sortable: false,

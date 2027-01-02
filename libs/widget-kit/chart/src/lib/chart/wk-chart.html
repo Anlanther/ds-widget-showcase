@@ -1,6 +1,10 @@
 <div class="wk-chart__canvas" #canvas></div>
 
-@if (loading()) {
+@if (moduleLoadError(); as error) {
+<div class="wk-chart__error" role="alert" data-test="wkchart-error">
+    {{ error }}
+</div>
+} @else if (effectiveLoading()) {
 <div class="wk-chart__loading" data-test="wkchart-loading">
     <ds-spinner size="md" label="Loading chart" />
 </div>

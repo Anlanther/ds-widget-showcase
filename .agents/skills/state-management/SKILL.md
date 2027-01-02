@@ -130,9 +130,9 @@ Read `references/state-patterns.md` for service, signal, async, persistence, and
     npx nx run-many -t build -p showcase,shared-state,design-system,testing-utils,widgets-<widget-name> --skip-nx-cache
     ```
 
-3. For runtime state changes, start the local backend and serve the host and affected remotes, then verify state transitions, host state resets, backend persistence across reload and widget remount, remote loading and retry, and widget actions. Verify per-placement isolation and pruning on persisted widget state, including `tests/widgets/core-grid.spec.ts`.
+3. For runtime state changes, start the local backend and serve the host and affected remotes, then verify state transitions, host state resets, backend persistence across reload and widget remount, remote loading and retry, and widget actions. Verify per-placement isolation and pruning on persisted widget state, including `tests/widgets/grid-demo.spec.ts`.
 4. Verify widget dialog state lifetime with `tests/shell/widget-dialogs.spec.ts`, including synthetic `dialog:<uuid>` identities, session size memory, active tab and workspace closing, and pruned `/api/me/widget-state` slices after close.
-5. Run Playwright specs that cover the affected state flow when present (for example `tests/widgets/core-grid.spec.ts`), and note any validation you did not run.
+5. Run Playwright specs that cover the affected state flow when present (for example `tests/widgets/grid-demo.spec.ts`), and note any validation you did not run.
 6. Run `showcase-rubric` when the state change completes an app, workspace, widget, shared package or service change, and include its scores and core or owner requests in the report.
 
 ## 7. Report

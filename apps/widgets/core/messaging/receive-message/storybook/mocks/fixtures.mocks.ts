@@ -30,14 +30,14 @@ export const RECEIVE_MESSAGE_FIXTURE_MESSAGES: readonly InteropMessageEnvelope[]
         {
             type: InteropMessageType.CoreDemo,
             payload: {
-                source: "core-chart",
+                source: "chart-demo",
                 topic: "point-selected",
                 detail: 'Chart point "EURUSD" in Quote volume: 24500000',
             },
             sender: {
                 appId: "core-dashboard",
                 workspaceId: "widget-showcase-interactions",
-                widgetId: "core-chart-1",
+                widgetId: "chart-demo-1",
             },
             sentAt: 1765900920000,
         },

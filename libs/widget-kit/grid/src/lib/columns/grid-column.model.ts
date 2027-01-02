@@ -35,16 +35,25 @@ export interface GridValidatorSpec {
 }
 
 export interface GridEditorSpec<TValue = unknown> {
-    readonly kind: "text" | "number" | "date" | "select" | "checkbox";
+    readonly kind:
+        | "text"
+        | "number"
+        | "date"
+        | "select"
+        | "richSelect"
+        | "checkbox";
     readonly options?: readonly GridColumnOption<TValue>[];
     readonly validators?: readonly GridValidatorSpec[];
     readonly allowBlank?: boolean;
 }
 
+export type GridCellActionTone = "default" | "danger";
+
 export interface GridCellActionSpec {
     readonly id: string;
     readonly label: string;
     readonly icon?: string;
+    readonly tone?: GridCellActionTone;
 }
 
 export interface GridTooltipDetail {
@@ -99,6 +108,7 @@ export interface GridColumnSpec<TData = unknown> {
     readonly editor?: GridEditorSpec;
     readonly options?: readonly GridColumnOption[];
     readonly action?: GridCellActionSpec;
+    readonly actions?: readonly GridCellActionSpec[];
     readonly tooltip?:
         | true
         | string
@@ -120,6 +130,15 @@ export interface GridColumnSpec<TData = unknown> {
     readonly hide?: boolean;
     readonly pinned?: "left" | "right" | null;
     readonly valueFormatter?: (params: ValueFormatterParams<TData>) => string;
+    readonly valueGetter?: ColDef<TData>["valueGetter"];
+    readonly valueParser?: ColDef<TData>["valueParser"];
+    readonly cellClassRules?: ColDef<TData>["cellClassRules"];
+    readonly enableRowGroup?: boolean;
+    readonly enablePivot?: boolean;
+    readonly enableValue?: boolean;
+    readonly aggFunc?: ColDef<TData>["aggFunc"];
+    readonly rowDrag?: ColDef<TData>["rowDrag"];
+    readonly columnGroupShow?: ColDef<TData>["columnGroupShow"];
     readonly cellRenderer?: ColDef<TData>["cellRenderer"];
     readonly cellRendererParams?: Record<string, unknown>;
     readonly colDef?: Partial<ColDef<TData>>;

@@ -9,11 +9,11 @@ test("loads deployment app descriptors with their configured widget types", () =
     assert.equal(coreDashboard.id, "core-dashboard");
     assert.equal(coreDashboard.slug, "core-dashboard");
     assert.deepEqual(coreDashboard.widgetTypes, [
-        "core-chart",
+        "chart-demo",
         "core-chat",
         "core-doc-viewer",
         "core-filter",
-        "core-grid",
+        "grid-demo",
         "message-logger",
         "receive-message",
         "send-message",

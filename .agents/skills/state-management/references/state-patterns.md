@@ -113,25 +113,25 @@ Keep the widget store directly in `src/app/state/<name>.store.ts` with companion
 
 ```ts
 @Injectable()
-export class CoreGridStore {
-    private readonly modeState = signal<CoreGridMode>("editable", {
-        debugName: "coreGridStore.mode",
+export class GridDemoStore {
+    private readonly modeState = signal<GridDemoMode>("editable", {
+        debugName: "gridDemoStore.mode",
     });
 
     readonly mode = this.modeState.asReadonly();
 
-    setMode(next: CoreGridMode): void {
+    setMode(next: GridDemoMode): void {
         this.modeState.set(next);
     }
 }
 
 @Component({
-    selector: "app-core-grid",
-    providers: [CoreGridStore, CoreGridGridSession],
-    templateUrl: "./core-grid.html",
+    selector: "app-grid-demo",
+    providers: [GridDemoStore, GridDemoGridSession],
+    templateUrl: "./grid-demo.html",
 })
-export class CoreGrid {
-    protected readonly store = inject(CoreGridStore);
+export class GridDemo {
+    protected readonly store = inject(GridDemoStore);
 }
 ```
 

@@ -10,7 +10,7 @@ const meta: Meta<DsSelect> = {
 
 ### When to use
 
-- Use for selecting one or more options from a fixed list, especially when the list is long or the field is part of a form.
+- Use for selecting one or more options from a fixed list, especially when the list is long, the field is part of a form, or a widget toolbar switches between many local modes where a button toggle group would overflow.
 
 ### When not to use
 
@@ -41,10 +41,10 @@ const meta: Meta<DsSelect> = {
         required: false,
         invalid: false,
         options: [
-            { value: "production", label: "Production", description: "Live traffic" },
-            { value: "staging", label: "Staging", description: "Pre-release checks" },
-            { value: "development", label: "Development", description: "Local testing" },
-            { value: "legacy", label: "Legacy", disabled: true },
+            { value: "production", label: "Production", description: "Live traffic", testId: "select-option-production" },
+            { value: "staging", label: "Staging", description: "Pre-release checks", testId: "select-option-staging" },
+            { value: "development", label: "Development", description: "Local testing", testId: "select-option-development" },
+            { value: "legacy", label: "Legacy", disabled: true, testId: "select-option-legacy" },
         ],
     },
     argTypes: {

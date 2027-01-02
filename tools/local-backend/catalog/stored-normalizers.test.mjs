@@ -47,7 +47,7 @@ test("normalizes stored workspaces with trimmed fields and widget types", () => 
                 icon: " grid ",
                 description: " Review risk ",
                 layoutMode: "scroll",
-                widgetTypes: [" core-grid ", "core-grid", "core-chart"],
+                widgetTypes: [" grid-demo ", "grid-demo", "chart-demo"],
                 badge: " Beta ",
                 badgeVariant: "info",
             }),
@@ -58,7 +58,7 @@ test("normalizes stored workspaces with trimmed fields and widget types", () => 
             icon: "grid",
             description: "Review risk",
             layoutMode: "scroll",
-            widgetTypes: ["core-grid", "core-chart"],
+            widgetTypes: ["grid-demo", "chart-demo"],
             createdAt: TIMESTAMP,
             updatedAt: TIMESTAMP,
             badge: "Beta",
@@ -92,8 +92,8 @@ test("rejects invalid stored workspaces", () => {
         storedWorkspace({ badgeVariant: "accent" }),
         storedWorkspace({ layoutMode: "grid" }),
         storedWorkspace({ createdAt: " " }),
-        storedWorkspace({ widgetTypes: "core-grid" }),
-        storedWorkspace({ widgetTypes: ["core-grid", " "] }),
+        storedWorkspace({ widgetTypes: "grid-demo" }),
+        storedWorkspace({ widgetTypes: ["grid-demo", " "] }),
     ]) {
         assert.equal(normalizeStoredWorkspace(value), undefined);
     }
@@ -113,7 +113,7 @@ test("normalizes stored apps and canonicalizes legacy categories", () => {
                 storedWorkspace({
                     key: " workspace ",
                     label: " Test ",
-                    widgetTypes: [" core-grid ", "core-grid"],
+                    widgetTypes: [" grid-demo ", "grid-demo"],
                 }),
             ],
         }),
@@ -130,7 +130,7 @@ test("normalizes stored apps and canonicalizes legacy categories", () => {
         workspaces: [
             storedWorkspace({
                 label: "Test",
-                widgetTypes: ["core-grid"],
+                widgetTypes: ["grid-demo"],
             }),
         ],
         createdAt: TIMESTAMP,

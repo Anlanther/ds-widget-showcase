@@ -1,0 +1,73 @@
+<div class="grid-demo-example" data-test="grid-demo-finance">
+    <div class="grid-demo-example__toolbar" data-test="grid-demo-finance-toolbar">
+        <ds-button
+            size="sm"
+            variant="secondary"
+            data-test="grid-demo-finance-chart-toggle"
+            (clicked)="toggleChart()"
+        >
+            {{ chartOpen() ? "Hide chart" : "View chart" }}
+        </ds-button>
+    </div>
+
+    @if (store.loading()) {
+        <ds-empty-state
+            data-test="grid-demo-finance-loading"
+            [fill]="true"
+            [framed]="true"
+            [loading]="true"
+            loadingLabel="Loading finance positions"
+            heading="Finance"
+            description="Loading finance positions..."
+        />
+    } @else if (store.error(); as error) {
+        <ds-empty-state
+            data-test="grid-demo-finance-error"
+            [fill]="true"
+            [framed]="true"
+            icon="alert-triangle"
+            tone="danger"
+            heading="Finance positions unavailable"
+            [description]="error"
+        >
+            <ds-button
+                variant="secondary"
+                size="sm"
+                data-test="grid-demo-finance-retry"
+                (clicked)="store.retry()"
+            >
+                Retry
+            </ds-button>
+        </ds-empty-state>
+    } @else {
+        <div class="grid-demo-example__grid" data-test="grid-demo-finance-grid">
+            <ag-grid-angular
+                class="grid-demo-example__ag"
+                [modules]="modules"
+                [theme]="gridTheme"
+                [columnDefs]="columnDefs"
+                [defaultColDef]="defaultColDef"
+                [rowData]="store.rows()"
+                [getRowId]="getRowId"
+                [context]="gridContext"
+                [initialState]="store.initialState()"
+                [statusBar]="statusBar"
+                [cellSelection]="true"
+                [suppressAggFuncInHeader]="true"
+                [localeText]="gridLocaleText"
+                [tooltipShowDelay]="300"
+                [overlayComponentSelector]="overlayComponentSelector"
+                (gridReady)="onGridReady($event)"
+                (stateUpdated)="onStateUpdated($event)"
+            />
+        </div>
+        @if (chartOpen()) {
+            <app-grid-demo-chart-panel
+                title="Portfolio total value"
+                testId="grid-demo-finance-chart"
+                [options]="chartOptions()"
+                (closed)="closeChart()"
+            />
+        }
+    }
+</div>

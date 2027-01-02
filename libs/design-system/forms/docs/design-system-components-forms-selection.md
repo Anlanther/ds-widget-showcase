@@ -87,9 +87,9 @@ Supporting types:
 
 ### When to use
 
-- Use for selecting one or more options from a fixed list, especially when the list is long or the field is part of a form.
+- Use for selecting one or more options from a fixed list, especially when the list is long, the field is part of a form, or a widget toolbar switches between many local modes where a button toggle group would overflow.
 
-- `DsSelectOption`: interface with `value: string`, `label: string`, optional `description: string`, optional `icon: string`, and optional `disabled: boolean`.
+- `DsSelectOption`: interface with `value: string`, `label: string`, optional `description: string`, optional `icon: string`, optional `disabled: boolean`, and optional `testId: string`.
 - `DsSelectValue`: `string | readonly string[] | null`.
 - `placement` uses `DsOverlayPlacement` from `@design-system/overlays`: `"top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "left-start" | "left-end" | "right" | "right-start" | "right-end"`.
 
@@ -126,6 +126,7 @@ Supporting types:
 Projection: no content projection slots.
 
 `writeValue` copies array values, accepts string values, and normalizes any other value to `null`; `setDisabledState` merges the form disabled state with `disabled`.
+Each option element renders `data-test` from `option.testId` when provided.
 The trigger is a `<button role="combobox">` with `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-required`, `aria-readonly`, `aria-invalid`, and `aria-describedby`.
 The panel is opened through `DsOverlayService.openTemplate`, anchored to the control, width-matched, and configured to close on Escape and outside pointer; it does not trap focus or restore focus.
 The panel uses `role="listbox"` with `aria-multiselectable="true"` when `multiple` is set, and its fallback accessible name is `ariaLabel` or `Options`.

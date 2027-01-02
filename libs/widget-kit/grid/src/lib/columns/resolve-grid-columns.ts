@@ -176,7 +176,7 @@ function editorConfig<TData>(
 } {
     const validators = editor.validators ?? [];
     const baseParams: Record<string, unknown> = {};
-    if (editor.kind === "select") {
+    if (editor.kind === "select" || editor.kind === "richSelect") {
         const options = editor.options ?? spec.options ?? [];
         baseParams["values"] = options.map((option) => option.value);
     }
@@ -218,6 +218,11 @@ function editorConfig<TData>(
         case "select":
             return {
                 cellEditor: "agSelectCellEditor",
+                cellEditorParams: baseParams,
+            };
+        case "richSelect":
+            return {
+                cellEditor: "agRichSelectCellEditor",
                 cellEditorParams: baseParams,
             };
         case "checkbox":
@@ -317,6 +322,33 @@ export function resolveGridColumns<TData = unknown>(
         if (spec.valueFormatter) {
             colDef.valueFormatter =
                 spec.valueFormatter as ColDef<TData>["valueFormatter"];
+        }
+        if (spec.valueGetter !== undefined) {
+            colDef.valueGetter = spec.valueGetter;
+        }
+        if (spec.valueParser !== undefined) {
+            colDef.valueParser = spec.valueParser;
+        }
+        if (spec.cellClassRules !== undefined) {
+            colDef.cellClassRules = spec.cellClassRules;
+        }
+        if (spec.enableRowGroup !== undefined) {
+            colDef.enableRowGroup = spec.enableRowGroup;
+        }
+        if (spec.enablePivot !== undefined) {
+            colDef.enablePivot = spec.enablePivot;
+        }
+        if (spec.enableValue !== undefined) {
+            colDef.enableValue = spec.enableValue;
+        }
+        if (spec.aggFunc !== undefined) {
+            colDef.aggFunc = spec.aggFunc;
+        }
+        if (spec.rowDrag !== undefined) {
+            colDef.rowDrag = spec.rowDrag;
+        }
+        if (spec.columnGroupShow !== undefined) {
+            colDef.columnGroupShow = spec.columnGroupShow;
         }
         if (spec.cellRenderer !== undefined) {
             colDef.cellRenderer = spec.cellRenderer;

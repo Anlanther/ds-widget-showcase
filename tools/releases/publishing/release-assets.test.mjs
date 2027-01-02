@@ -33,7 +33,7 @@ test("published asset verification reports missing and mismatched directories", 
         const registryRootPath = path.join(root, "registry");
         const widget = {
             projectId: "showcase-examples",
-            widgetType: "core-chart",
+            widgetType: "chart-demo",
             version: "1.0.0",
         };
         const missing = verifyPublishedAssets({

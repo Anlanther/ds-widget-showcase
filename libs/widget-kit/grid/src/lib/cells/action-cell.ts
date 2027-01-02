@@ -16,23 +16,36 @@ export interface GridActionContext<TData = unknown> {
     readonly getRowId?: (data: TData) => string;
 }
 
+interface ActionRendererParams {
+    readonly action?: GridCellActionSpec;
+    readonly actions?: readonly GridCellActionSpec[];
+}
+
 @Component({
     selector: "wk-action-cell",
     template: `
-        <button
-            type="button"
-            class="wk-action-cell__button"
-            [attr.aria-label]="label()"
-            (click)="activate($event)"
-            (mousedown)="$event.stopPropagation()"
-        >
-            {{ label() }}
-        </button>
+        @for (item of actions(); track item.id) {
+            <button
+                type="button"
+                class="wk-action-cell__button"
+                [class.wk-action-cell__button--danger]="
+                    item.tone === 'danger'
+                "
+                [attr.aria-label]="item.label"
+                [attr.data-action-id]="item.id"
+                (click)="activate($event, item)"
+                (mousedown)="$event.stopPropagation()"
+            >
+                {{ item.label }}
+            </button>
+        }
     `,
     styles: `
         :host {
             display: inline-flex;
+            flex-wrap: wrap;
             align-items: center;
+            gap: var(--ds-space-1);
             min-width: 0;
         }
 
@@ -51,6 +64,12 @@ export interface GridActionContext<TData = unknown> {
             cursor: pointer;
         }
 
+        .wk-action-cell__button--danger {
+            border-color: var(--ds-color-danger);
+            background: var(--ds-color-surface);
+            color: var(--ds-color-danger);
+        }
+
         .wk-action-cell__button:hover {
             background: var(--ds-color-surface-sunken);
         }
@@ -62,19 +81,28 @@ export interface GridActionContext<TData = unknown> {
     `,
 })
 export class WkActionCellRenderer implements ICellRendererAngularComp {
-    private readonly action = signal<GridCellActionSpec | undefined>(undefined);
+    private readonly actionList = signal<readonly GridCellActionSpec[]>([]);
     private params: ICellRendererParams | undefined;
 
-    protected readonly label = computed(
-        () => this.action()?.label ?? "Open",
+    protected readonly actions = computed<readonly GridCellActionSpec[]>(
+        () => {
+            const list = this.actionList();
+            if (list.length > 0) {
+                return list;
+            }
+            return [{ id: "", label: "Open" }];
+        },
     );
 
     agInit(params: ICellRendererParams): void {
         this.params = params;
         const rendererParams = params.colDef?.cellRendererParams as
-            | { readonly action?: GridCellActionSpec }
+            | ActionRendererParams
             | undefined;
-        this.action.set(rendererParams?.action);
+        const actions =
+            rendererParams?.actions ??
+            (rendererParams?.action ? [rendererParams.action] : []);
+        this.actionList.set(actions);
     }
 
     refresh(params: ICellRendererParams): boolean {
@@ -82,12 +110,11 @@ export class WkActionCellRenderer implements ICellRendererAngularComp {
         return true;
     }
 
-    protected activate(event: MouseEvent): void {
+    protected activate(event: MouseEvent, action: GridCellActionSpec): void {
         event.preventDefault();
         event.stopPropagation();
         const params = this.params;
-        const action = this.action();
-        if (!params || !action) {
+        if (!params) {
             return;
         }
         const context = params.context as GridActionContext | undefined;

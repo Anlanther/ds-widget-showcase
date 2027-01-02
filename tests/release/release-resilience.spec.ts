@@ -70,7 +70,7 @@ test.describe("release resilience", () => {
             const catalogue =
                 (await catalogueResponse.json()) as CatalogueResponse;
             const response = await fetch(
-                "/api/environments/development/disabled-widgets/core-chart",
+                "/api/environments/development/disabled-widgets/chart-demo",
                 {
                     method: "PUT",
                     headers: { "content-type": "application/json" },
@@ -95,12 +95,12 @@ test.describe("release resilience", () => {
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         const unavailable = page
             .getByTestId("wframe-error")
-            .filter({ hasText: "Core Chart" });
+            .filter({ hasText: "Chart Demo" });
         await expect(unavailable).toBeVisible();
         await expect(unavailable).toContainText("Simulated broken remote");
         await expectWidgetStateFillsHost(unavailable);
         await expect(
-            page.locator('[data-test="core-grid-root"]:visible'),
+            page.locator('[data-test="grid-demo-root"]:visible'),
         ).toBeVisible();
         const placementsDuring = await page.evaluate(async () => {
             const response = await fetch("/api/me/workspace-widgets");
@@ -121,7 +121,7 @@ test.describe("release resilience", () => {
             const catalogue =
                 (await catalogueResponse.json()) as CatalogueResponse;
             const response = await fetch(
-                "/api/environments/development/disabled-widgets/core-chart",
+                "/api/environments/development/disabled-widgets/chart-demo",
                 {
                     method: "PUT",
                     headers: { "content-type": "application/json" },
@@ -152,7 +152,7 @@ test.describe("release resilience", () => {
             restored.audit.some(
                 (entry) =>
                     entry.action === "disable" &&
-                    entry.widgetType === "core-chart" &&
+                    entry.widgetType === "chart-demo" &&
                     entry.reason === "Simulated broken remote",
             ),
         ).toBe(true);
@@ -160,7 +160,7 @@ test.describe("release resilience", () => {
             restored.audit.some(
                 (entry) =>
                     entry.action === "restore" &&
-                    entry.widgetType === "core-chart",
+                    entry.widgetType === "chart-demo",
             ),
         ).toBe(true);
 
@@ -173,11 +173,11 @@ test.describe("release resilience", () => {
         page,
         authorizePage,
     }) => {
-        let failCoreChart = true;
+        let failChartDemo = true;
         await page.route(
-            "**/releases/widgets/showcase-examples/core-chart/1.2.0/**",
+            "**/releases/widgets/showcase-examples/chart-demo/1.2.0/**",
             async (route) => {
-                if (failCoreChart) {
+                if (failChartDemo) {
                     await route.fulfill({
                         status: 503,
                         contentType: "text/plain",
@@ -210,11 +210,11 @@ test.describe("release resilience", () => {
             .click();
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
         await expect(
-            page.getByTestId("core-grid-root").locator(".ag-row").first(),
+            page.getByTestId("grid-demo-root").locator(".ag-row").first(),
         ).toBeVisible({ timeout: 15000 });
         const failedChart = page
             .getByTestId("wframe-error")
-            .filter({ hasText: "Core Chart" });
+            .filter({ hasText: "Chart Demo" });
         await expect(failedChart).toBeVisible({ timeout: 15000 });
         await expect(failedChart.getByTestId("wframe-retry")).toBeVisible();
         await expectWidgetStateFillsHost(failedChart);
@@ -224,8 +224,8 @@ test.describe("release resilience", () => {
 
         const expectedRemotes = [
             "http://localhost:4300/releases/widgets/showcase-examples/core-filter/1.2.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/core-grid/1.2.0/remoteEntry.js",
-            "http://localhost:4300/releases/widgets/showcase-examples/core-chart/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/grid-demo/1.2.0/remoteEntry.js",
+            "http://localhost:4300/releases/widgets/showcase-examples/chart-demo/1.2.0/remoteEntry.js",
             "http://localhost:4300/releases/widgets/showcase-examples/message-logger/1.2.0/remoteEntry.js",
             "http://localhost:4300/releases/widgets/showcase-examples/receive-message/1.2.0/remoteEntry.js",
             "http://localhost:4300/releases/widgets/showcase-examples/send-message/1.2.0/remoteEntry.js",
@@ -248,17 +248,17 @@ test.describe("release resilience", () => {
         await page.getByTestId("wsidebar-nav-ai-demo").click();
         await expect(page.getByTestId("core-chat-root")).toBeVisible();
         await expect(
-            page.getByTestId("wframe-error").filter({ hasText: "Core Chart" }),
+            page.getByTestId("wframe-error").filter({ hasText: "Chart Demo" }),
         ).toBeHidden();
 
         await page.getByTestId("wsidebar-nav-typical-dashboard").click();
-        failCoreChart = false;
+        failChartDemo = false;
         const errorCard = page
             .locator('[data-test="wframe-error"]:visible')
-            .filter({ hasText: "Core Chart" });
+            .filter({ hasText: "Chart Demo" });
         await expect(errorCard).toBeVisible();
         await errorCard.getByTestId("wframe-retry").click();
-        const chart = page.locator('[data-test="core-chart-root"]:visible');
+        const chart = page.locator('[data-test="chart-demo-root"]:visible');
         await expect(chart).toBeVisible({ timeout: 15000 });
         await expect(chart.locator(".highcharts-root")).toBeVisible({
             timeout: 20000,
