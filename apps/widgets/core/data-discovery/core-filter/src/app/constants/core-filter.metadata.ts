@@ -4,7 +4,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
     type: "core-filter",
     name: "Core Filter",
     description:
-        "Composes country, date, industry, company, and rating filters in a collapsible form.",
+        "Composes country, date, industry, company, and rating filters in stacked or horizontal layouts.",
     category: "Forms",
     tags: ["filters", "form", "query"],
     icon: "sliders",
@@ -13,7 +13,7 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
     defaultRows: 5,
     publishes: ["message.info"],
     subscribes: [],
-    hostContractRange: "^2.0.0",
+    hostContractRange: "^2.2.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",
         rxjs: "~7.8.0",
@@ -21,7 +21,16 @@ export const CORE_FILTER_METADATA: WidgetMetadata = {
         "@interop/interop": "^0.0.0",
         "@shared-state/shared-state": "^0.0.0",
     },
-    stateSchemaVersion: 1,
+    stateSchemaVersion: 3,
+    features: [
+        {
+            key: "saveStates",
+            label: "Saved filter snapshots",
+            description:
+                "Save, switch, update, and delete named filter snapshots.",
+            actions: ["create", "read", "update", "delete"],
+        },
+    ],
     frame: {
         hideHeader: false,
         transparentBackground: false,

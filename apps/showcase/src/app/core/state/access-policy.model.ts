@@ -1,3 +1,7 @@
+import type {
+    WidgetFeatureAction,
+    WidgetFeatureDefinition,
+} from "@shared-state/shared-state";
 import type { UserRole } from "./access.model";
 
 export type RestrictedAccessLevel = "readOnly" | "locked" | "hidden";
@@ -28,12 +32,25 @@ export interface AccessPolicyRule {
     readonly reason?: string;
 }
 
+export interface WidgetFeatureActionSelector {
+    readonly roles?: readonly UserRole[];
+    readonly groups?: readonly string[];
+}
+
+export interface WidgetFeaturePolicy {
+    readonly enabled: boolean;
+    readonly actions?: Partial<
+        Record<WidgetFeatureAction, WidgetFeatureActionSelector>
+    >;
+}
+
 export interface AccessPolicy {
     readonly id: string;
     readonly resource: AccessPolicyResource;
     readonly visibleTo?: AccessPrincipalSelector;
     readonly audienceReason?: string;
     readonly rules: readonly AccessPolicyRule[];
+    readonly features?: Readonly<Record<string, WidgetFeaturePolicy>>;
 }
 
 export interface AccessPolicyAppTarget {
@@ -51,6 +68,9 @@ export interface AccessPolicyAppTarget {
 export interface AccessPolicyTargets {
     readonly apps: readonly AccessPolicyAppTarget[];
     readonly widgetTypes: readonly string[];
+    readonly features?: Readonly<
+        Record<string, readonly WidgetFeatureDefinition[]>
+    >;
 }
 
 export interface AccessPolicyPrincipals {

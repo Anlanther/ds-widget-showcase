@@ -6,16 +6,6 @@
     min-height: 0;
 }
 
-.core-filter__layout {
-    flex: 1 1 auto;
-    min-height: 0;
-}
-
-.core-filter__add-filter {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
 .core-filter__summary {
     @include ds.muted-text(xs);
     @include ds.truncate();

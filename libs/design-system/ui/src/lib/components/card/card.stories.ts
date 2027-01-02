@@ -17,11 +17,13 @@ import {
     type DsCardVariant,
 } from "./card";
 import { DS_DEFAULT_THEME_TOKENS, DsSize } from "@design-system/tokens";
+import type { DsHeaderLevel } from "../header/header";
 
 const accentToneOptions = Object.keys(DS_DEFAULT_THEME_TOKENS.accents);
 
 interface CardArgs {
     heading?: string;
+    headingLevel?: DsHeaderLevel;
     subheading?: string;
     icon?: string;
     iconTone?: DsCardIconTone;
@@ -76,6 +78,7 @@ const meta: Meta<CardArgs> = {
     ],
     args: {
         heading: "Collaborators",
+        headingLevel: 2,
         subheading: "People with access to this workspace",
         icon: "users",
         iconPosition: "start",
@@ -117,6 +120,7 @@ const meta: Meta<CardArgs> = {
             control: "select",
             options: accentToneOptions,
         },
+        headingLevel: { control: "select", options: [1, 2, 3, 4, 5, 6] },
         body: { control: "text" },
         headerActionBadge: { control: "text" },
         footerButton: { control: "text" },

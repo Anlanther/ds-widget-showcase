@@ -30,28 +30,28 @@ Every path is relative to the project root.
 
 Read only the files a step needs.
 
-| File | Read when |
-| --- | --- |
-| `references/shell-and-apps.md` | Changing shell, tabs, routes, top bar, app catalog pages, app management, my apps, lifecycle or access host features, or global chrome. |
+| File                                       | Read when                                                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `references/shell-and-apps.md`             | Changing shell, tabs, routes, top bar, app catalog pages, app management, my apps, lifecycle or access host features, or global chrome.                       |
 | `references/runtime-and-remote-loading.md` | Changing startup, runtime configuration, manifest or deployed catalogue discovery, remote registration, widget catalogue loading or loading and error states. |
-| `references/host-commands-and-dialogs.md` | Changing `ShowcaseHostBridge`, host commands, navigation lock, notifications, widget dialogs or the access admin bridge. |
-| `references/host-state-and-access.md` | Adding or changing host state, persistence, preferences, access gating or catalog state wiring. |
-| `templates/host-change-plan.md` | Planning any host change before implementation. |
+| `references/host-commands-and-dialogs.md`  | Changing `ShowcaseHostBridge`, host commands, navigation lock, notifications, widget dialogs or the access admin bridge.                                      |
+| `references/host-state-and-access.md`      | Adding or changing host state, persistence, preferences, access gating or catalog state wiring.                                                               |
+| `templates/host-change-plan.md`            | Planning any host change before implementation.                                                                                                               |
 
 ## Ownership boundary
 
-| Concern | Owner skill | `showcase-host-manager` role |
-| --- | --- | --- |
-| Host shell, global chrome, routing, tabs, top bar, notifications, app pages, runtime startup, catalogue loading and host-wide UI | `showcase-host-manager` | Owns implementation |
-| Widget remotes, widget metadata, workbench registration, per-widget workbench presentation and widget frame contract | `widget-manager` | Coordinates host-side changes and consumes the widget contract |
-| Interop library, message catalog, channels, `HostCommandService`, command payloads and shared interop docs | `interop-manager` | Implements `ShowcaseHostBridge` and host command behavior; does not change shared contracts alone |
-| Access model, auth, session, policies, roles, capabilities, access admin and backend enforcement | `access-manager` | Integrates host guards, gating and admin surfaces |
-| State ownership, stores, signals, persistence, backend sync and widget state contract | `state-management` | Implements host feature wiring using those patterns |
-| App and workspace composition, seeds, permission matrix and GAP register | `app-creator` | Implements host behavior for catalog and workspace records; does not hand-edit seeds |
-| Design system primitives, tokens and component APIs | `ds-manager` | Consumes primitives; raises new generic components |
-| Shared SCSS, mixins and styling conventions | `styling-manager` | Applies host styles; delegates shared style changes |
-| Release model, deployment workflows and host profile | `release-manager` | Reports host runtime or compatibility impact |
-| Docs, READMEs and ADRs | `doc-manager`, `readme-manager`, `adr-creator` | Supplies host changes and facts |
+| Concern                                                                                                                          | Owner skill                                    | `showcase-host-manager` role                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Host shell, global chrome, routing, tabs, top bar, notifications, app pages, runtime startup, catalogue loading and host-wide UI | `showcase-host-manager`                        | Owns implementation                                                                               |
+| Widget remotes, widget metadata, workbench registration, per-widget workbench presentation and widget frame contract             | `widget-manager`                               | Coordinates host-side changes and consumes the widget contract                                    |
+| Interop library, message catalog, channels, `HostCommandService`, command payloads and shared interop docs                       | `interop-manager`                              | Implements `ShowcaseHostBridge` and host command behavior; does not change shared contracts alone |
+| Access model, auth, session, policies, roles, capabilities, access admin and backend enforcement                                 | `access-manager`                               | Integrates host guards, gating and admin surfaces                                                 |
+| State ownership, stores, signals, persistence, backend sync and widget state contract                                            | `state-management`                             | Implements host feature wiring using those patterns                                               |
+| App and workspace composition, seeds, permission matrix and GAP register                                                         | `app-creator`                                  | Implements host behavior for catalog and workspace records; does not hand-edit seeds              |
+| Design system primitives, tokens and component APIs                                                                              | `ds-manager`                                   | Consumes primitives; raises new generic components                                                |
+| Shared SCSS, mixins and styling conventions                                                                                      | `styling-manager`                              | Applies host styles; delegates shared style changes                                               |
+| Release model, deployment workflows and host profile                                                                             | `release-manager`                              | Reports host runtime or compatibility impact                                                      |
+| Docs, READMEs and ADRs                                                                                                           | `doc-manager`, `readme-manager`, `adr-creator` | Supplies host changes and facts                                                                   |
 
 ## 1. Confirm the request and authority
 
@@ -85,7 +85,8 @@ Ask before expanding scope beyond the approved request.
 - Do not import widget remote source, add static widget kinds or mappings, or add business widget logic to the host.
 - Use design system primitives, design tokens and shared SCSS mixins; route new generic UI to `ds-manager` and shared styling changes to `styling-manager`.
 - Use typed host commands and interop contracts; change shared contracts in `@interop/interop` with `interop-manager`, then implement the host handler and host behavior here.
-- Use `access-manager` patterns for capabilities, auth, session, policies, read-only, hidden and locked states, and admin access UI; never gate on hardcoded role or group names.
+- Use `access-manager` patterns for capabilities, auth, session, policies, read-only, hidden and locked states, widget feature permissions, and admin access UI; never gate on hardcoded role or group names.
+- Compute widget feature access in `AccessService.widgetFeatureAccess()` from session widget feature decisions and widget access level, pass it through workspace slots, remote widgets, and widget dialogs, and edit widget feature policies in the access editor dialog.
 - Use `state-management` patterns for stores, signals, resources, persistence, backend sync, cleanup and logout reset.
 - Use `DateService` for all date and time behavior and `data-test` for new interactive surfaces.
 - Preserve stable app IDs, workspace keys, placement IDs, routes, storage keys and backend revision checks.

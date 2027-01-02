@@ -5,6 +5,8 @@ export interface WidgetStateEntry {
         readonly activeFilters?: {
             readonly country?: readonly string[];
         };
+        readonly snapshots?: readonly { readonly name?: string }[];
+        readonly activeSnapshotId?: string | null;
         readonly mode?: string;
         readonly pointVisibility?: Readonly<Record<string, boolean>>;
     };

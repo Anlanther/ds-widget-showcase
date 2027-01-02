@@ -22,6 +22,8 @@ import type {
     PerformanceRow,
 } from "./demo-data.types";
 import type {
+    FilterOption,
+    FilterOptionQueryOptions,
     Order,
     OrderFilter,
     OrderPage,
@@ -45,12 +47,21 @@ import {
     createPerformanceSeed,
 } from "./internal/mock-performance-demo";
 import { createMockOrderActivity } from "./internal/mock-order-activity";
+import {
+    createMockCountryOptions,
+    createMockIndustryOptions,
+} from "./internal/mock-filter-options";
 
 const ORDER_QUERY_FAILURE_MESSAGE = "Core demo service rejected the query.";
+const FILTER_OPTIONS_QUERY_FAILURE_MESSAGE =
+    "Core demo service rejected the filter options query.";
 
-function assertQueryAllowed(options: CoreDemoQueryOptions): void {
+function assertQueryAllowed(
+    options: { readonly simulateFailure?: boolean },
+    message = ORDER_QUERY_FAILURE_MESSAGE,
+): void {
     if (options.simulateFailure) {
-        throw new Error(ORDER_QUERY_FAILURE_MESSAGE);
+        throw new Error(message);
     }
 }
 
@@ -80,7 +91,9 @@ function generatePerformanceRowsChunked(
     const seed = createPerformanceSeed();
     const rows: PerformanceRow[] = [];
     return range(0, chunks).pipe(
-        concatMap((chunkIndex) => of(chunkIndex).pipe(observeOn(asyncScheduler))),
+        concatMap((chunkIndex) =>
+            of(chunkIndex).pipe(observeOn(asyncScheduler)),
+        ),
         map((chunkIndex) => {
             const start = chunkIndex * chunkSize;
             const end = Math.min(normalized.rowCount, start + chunkSize);
@@ -265,6 +278,7 @@ function filterOrders(
 /**
  * Core demo mock data service and reference implementation for workspace widgets.
  * Methods return cold Observables that emit local fixture data until HTTP endpoints are wired.
+ * Filter option methods supply country and industry choices for filter widgets.
  */
 @Service()
 export class CoreDemoService {
@@ -316,6 +330,24 @@ export class CoreDemoService {
 
     searchOrders(term: string): Observable<readonly Order[]> {
         return this.listOrders({ search: term });
+    }
+
+    listCountries(
+        options: FilterOptionQueryOptions = {},
+    ): Observable<readonly FilterOption[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options, FILTER_OPTIONS_QUERY_FAILURE_MESSAGE);
+            return createMockCountryOptions();
+        });
+    }
+
+    listIndustries(
+        options: FilterOptionQueryOptions = {},
+    ): Observable<readonly FilterOption[]> {
+        return mockResponse(() => {
+            assertQueryAllowed(options, FILTER_OPTIONS_QUERY_FAILURE_MESSAGE);
+            return createMockIndustryOptions();
+        });
     }
 
     updateOrderStatus(

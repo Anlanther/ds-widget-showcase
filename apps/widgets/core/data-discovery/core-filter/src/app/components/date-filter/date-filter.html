@@ -1,6 +1,7 @@
 <ds-datepicker
     data-test="cfilter-date"
-    label="Date"
+    [label]="label()"
+    [ariaLabel]="ariaName"
     placeholder="Select date"
     [clearable]="true"
     [value]="value()"

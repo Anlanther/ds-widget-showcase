@@ -1,0 +1,143 @@
+<ds-inline
+    class="wk-saved-views"
+    [attr.data-test]="ids().controls"
+    [gap]="2"
+    align="end"
+    [wrap]="true"
+>
+    <ds-select
+        class="wk-saved-views__select"
+        [attr.data-test]="ids().select"
+        [ariaLabel]="copy().label"
+        [placeholder]="copy().selectPlaceholder"
+        [options]="options()"
+        [value]="selectedValue()"
+        [clearable]="true"
+        [clearLabel]="copy().clearLabel"
+        (valueChange)="onSnapshotChange($event)"
+    />
+    <ds-icon-button
+        icon="plus"
+        size="sm"
+        [attr.data-test]="ids().save"
+        [label]="copy().saveLabel"
+        [disabled]="!canSave()"
+        (clicked)="openCreate()"
+    />
+    <ds-icon-button
+        icon="check"
+        size="sm"
+        [attr.data-test]="ids().update"
+        [label]="copy().updateLabel"
+        [disabled]="!canUpdateNow()"
+        (clicked)="onUpdate()"
+    />
+    <ds-icon-button
+        icon="trash"
+        size="sm"
+        [attr.data-test]="ids().delete"
+        [label]="copy().deleteLabel"
+        [disabled]="!canDeleteNow()"
+        (clicked)="openDelete()"
+    />
+    @if (dirty()) {
+    <span class="wk-saved-views__dirty" [attr.data-test]="ids().dirty">
+        {{ copy().dirtyLabel }}
+    </span>
+    } @if (atLimit()) {
+    <span class="wk-saved-views__hint" [attr.data-test]="ids().limit">
+        {{ copy().limitReachedError }}
+    </span>
+    }
+</ds-inline>
+
+<ds-dialog
+    [attr.data-test]="ids().createDialog"
+    [open]="createOpen()"
+    (openChange)="onCreateOpenChange($event)"
+    [heading]="copy().createHeading"
+    [description]="copy().createDescription"
+    maxWidth="420px"
+>
+    <ds-input
+        [attr.data-test]="ids().name"
+        [label]="copy().nameLabel"
+        [value]="createName()"
+        [error]="createError() ?? undefined"
+        (valueChange)="onNameChange($event)"
+    />
+    <div dsDialogFooter class="wk-saved-views__dialog-actions">
+        <ds-button
+            variant="secondary"
+            [attr.data-test]="ids().createCancel"
+            (clicked)="cancelCreate()"
+        >
+            {{ copy().cancelLabel }}
+        </ds-button>
+        <ds-button
+            variant="primary"
+            [attr.data-test]="ids().createConfirm"
+            (clicked)="confirmCreate()"
+        >
+            {{ copy().saveConfirmLabel }}
+        </ds-button>
+    </div>
+</ds-dialog>
+
+<ds-dialog
+    [attr.data-test]="ids().deleteDialog"
+    role="alertdialog"
+    [open]="deleteTarget() !== null"
+    (openChange)="onDeleteOpenChange($event)"
+    [heading]="copy().deleteHeading"
+    [description]="
+        'Delete ' +
+        (deleteTarget()?.name ?? 'this view') +
+        '? This cannot be undone.'
+    "
+    maxWidth="420px"
+>
+    <div dsDialogFooter class="wk-saved-views__dialog-actions">
+        <ds-button
+            variant="secondary"
+            [attr.data-test]="ids().deleteCancel"
+            (clicked)="cancelDelete()"
+        >
+            {{ copy().cancelLabel }}
+        </ds-button>
+        <ds-button
+            variant="danger"
+            [attr.data-test]="ids().deleteConfirm"
+            (clicked)="confirmDelete()"
+        >
+            {{ copy().deleteConfirmLabel }}
+        </ds-button>
+    </div>
+</ds-dialog>
+
+<ds-dialog
+    [attr.data-test]="ids().switchDialog"
+    role="alertdialog"
+    [open]="pendingSwitch() !== undefined"
+    (openChange)="onSwitchOpenChange($event)"
+    [heading]="copy().switchHeading"
+    [description]="copy().switchDescription"
+    maxWidth="420px"
+>
+    <div dsDialogFooter class="wk-saved-views__dialog-actions">
+        <ds-button
+            variant="secondary"
+            [attr.data-test]="ids().switchCancel"
+            (clicked)="cancelSwitch()"
+        >
+            {{ copy().cancelLabel }}
+        </ds-button>
+        <ds-button
+            variant="danger"
+            [attr.data-test]="ids().switchConfirm"
+            (clicked)="confirmSwitch()"
+        >
+            {{ copy().switchConfirmLabel }}
+        </ds-button>
+    </div>
+</ds-dialog>

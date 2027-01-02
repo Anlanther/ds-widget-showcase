@@ -10,7 +10,10 @@ import type { DsDatepickerValue } from "@design-system/pickers";
 })
 export class CoreDateFilter {
     readonly value = input.required<string | null>();
+    readonly label = input<string | undefined>("Date");
     readonly valueChange = output<string | null>();
+
+    protected readonly ariaName = "Date";
 
     protected onValueChange(value: DsDatepickerValue): void {
         this.valueChange.emit(typeof value === "string" ? value : null);

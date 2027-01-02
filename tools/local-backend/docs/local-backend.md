@@ -28,8 +28,8 @@ HTTP routes are listed in [local-backend-endpoints.md](./local-backend-endpoints
 
 `GET /api/admin/oauth/tokens` requires an authenticated `workspace-admin` session, rejects non-admin sessions with `403`, and returns the current session's `tokenType`, `sessionToken`, `accessToken`, `expiresAt`, `clientId`, and `userId` with `no-store` caching, or `404` when token details are unavailable for that session.
 
-Internal modules are grouped by concern into `auth/` (`oauth/`, `access-policy/`, `user/`), `catalog/`, `http/`, `normalizers/`, `release/`, `state/` and `widget-lifecycle/`. `server.mjs` is the only package-root entrypoint, while [catalog.mjs](../catalog.mjs) remains a documented public facade.
-Each directory has a purpose document: [auth.md](./auth.md), [catalog.md](./catalog.md), [http.md](./http.md), [normalizers.md](./normalizers.md), [release.md](./release.md), [state.md](./state.md) and [widget-lifecycle.md](./widget-lifecycle.md).
+Internal modules are grouped by concern into `auth/` (`oauth/`, `access-policy/`, `user/`), `catalog/`, `features/`, `http/`, `normalizers/`, `release/`, `state/` and `widget-lifecycle/`. `server.mjs` is the only package-root entrypoint, while [catalog.mjs](../catalog.mjs) remains a documented public facade.
+Each directory has a purpose document: [auth.md](./auth.md), [catalog.md](./catalog.md), [http.md](./http.md), [normalizers.md](./normalizers.md), [release.md](./release.md), [state.md](./state.md) and [widget-lifecycle.md](./widget-lifecycle.md); `features/` is covered by `widget-features.mjs`, `widget-feature-state.mjs` and their tests.
 
 ## Commands
 
@@ -48,15 +48,18 @@ The release smoke suite `tests/release/release-catalogue.spec.ts` runs through `
 
 Each mock persona has a workspace role.
 The session response includes the role and computed capabilities so the client does not check group or role names in components.
-The mock backend currently exposes one `admin` persona with the `workspace-admin` role, which grants `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`; unknown roles receive all five capabilities as `false`.
-The backend rejects workspace widget writes without `manageWidgets`, app catalog writes without `manageApps`, workspace catalog writes without `manageWorkspaces`, access policy reads and writes without `manageAccess`, and app channel writes without `switchAppChannel` with HTTP `403`.
+The mock backend exposes an `admin` persona with the `workspace-admin` role, which grants `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess`, and `switchAppChannel`, and a `tester` persona with the `tester` role in `team-core`, which grants none of the five capabilities; unknown roles receive all five capabilities as `false`.
+The backend rejects app catalog writes without `manageApps`, workspace catalog writes without `manageWorkspaces`, access policy reads and writes without `manageAccess`, and app channel writes without `switchAppChannel` with HTTP `403`.
+Workspace layout writes at `/api/me/workspace-widgets` require an authenticated session only, so default placements persist for every user and widget feature enforcement can resolve placement widget types.
 Favourite app writes at `/api/me/apps` require an authenticated session but no workspace capability.
 App channel payloads map each app ID to `{ "kind": "private" }` or `{ "kind": "shared", "color": "red" | "amber" | "green" | "blue" | "violet" }`; the runtime channel key resolves private selections to `private:<appId>:<workspaceId>` per workspace and keeps shared colour channels app-wide.
-Access policies are persisted in `state.accessPolicies` with `visible`, `readOnly`, `locked`, and `hidden` levels, role and group targeting, optional `visibleTo` allowlists, and optional global widget policies; `GET/PUT/DELETE /api/access-policies` require `manageAccess` and use optimistic revisions. See [recipes.md](./recipes.md) and [access-rules.md](../../../apps/showcase/docs/access-rules.md).
+Access policies are persisted in `state.accessPolicies` with `visible`, `readOnly`, `locked`, and `hidden` levels, role and group targeting, optional `visibleTo` allowlists, optional widget `features` policies with enabled and CRUD action allowlists, and optional global widget policies; `GET/PUT/DELETE /api/access-policies` require `manageAccess` and use optimistic revisions. See [recipes.md](./recipes.md) and [access-rules.md](../../../apps/showcase/docs/access-rules.md).
 Widget state payloads map encoded widget state keys to `{ "schemaVersion": number, "state": object }` snapshots; each user's state includes a `widgetState` object.
 `normalizeWidgetState` rejects keys longer than 512 characters, snapshots whose `schemaVersion` is not a finite number or whose `state` is not an object, snapshot entries over 200,000 UTF-8 bytes, and payloads over 2,000,000 UTF-8 bytes with `400` or `413` responses.
-Widget state writes require an authenticated session but no workspace capability; each widget owns and validates its state schema, and the backend stores opaque snapshots.
-Removing a widget prunes all of its widget state keys on the client before the full map is saved; the backend stores the map as sent.
+Widget state writes require an authenticated session and feature permissions for registered gated slices; unregistered slices remain opaque, and each widget owns and validates its own state schema.
+[features/widget-features.mjs](../features/widget-features.mjs) registers feature-gated state slices, strips gated slices from `GET /api/me/widget-state` when the feature is disabled or read is denied, and validates create, update, delete, and cleanup changes on `PUT /api/me/widget-state`.
+Placement cleanup that removes every state slice for a widget instance is allowed regardless of delete permission, while removing only a gated slice requires delete permission.
+Removing a widget prunes all of its widget state keys on the client before the full map is saved; the backend validates gated changes before storing the map.
 
 ## Options
 

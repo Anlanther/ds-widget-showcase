@@ -16,7 +16,12 @@ export function normalizeCoreSavedFilters(
     if (!state || !isCoreFilterWidgetState(state)) {
         return {};
     }
-    const filters = state.activeFilters;
+    return cloneCoreSavedFilters(state.activeFilters);
+}
+
+export function cloneCoreSavedFilters(
+    filters: CoreSavedFilters,
+): CoreSavedFilters {
     return {
         ...(filters.country === undefined
             ? {}

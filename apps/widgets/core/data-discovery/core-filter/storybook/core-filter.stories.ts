@@ -14,8 +14,12 @@ import { CoreFilter } from "../src/app/core-filter";
 import CORE_FILTER_METADATA from "../src/app/constants/core-filter.metadata";
 import { CORE_FILTER_STORY_DOCS } from "./docs";
 import {
+    CORE_FILTER_DIRTY_SNAPSHOT_PROVIDERS,
     CORE_FILTER_FAILING_CONTENT_PROVIDERS,
     CORE_FILTER_FIXTURE_PROVIDERS,
+    CORE_FILTER_HORIZONTAL_EMPTY_PROVIDERS,
+    CORE_FILTER_HORIZONTAL_PROVIDERS,
+    CORE_FILTER_PARTIAL_CONTENT_PROVIDERS,
     CORE_FILTER_PENDING_CONTENT_PROVIDERS,
     CORE_FILTER_STORY_PRESETS,
     coreFilterFrameRetryAction,
@@ -130,11 +134,72 @@ export const LoadingContent: Story = {
     ],
 };
 
+export const LoadingPartialContent: Story = {
+    args: createCoreFilterStoryArgs(),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_PARTIAL_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
 export const MockData: Story = {
     args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mockData),
     decorators: [
         applicationConfig({
             providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const HorizontalLayout: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.horizontal),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_HORIZONTAL_PROVIDERS,
+        }),
+    ],
+};
+
+export const HorizontalLayoutWide: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.horizontalWide),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_HORIZONTAL_PROVIDERS,
+        }),
+    ],
+};
+
+export const HorizontalLayoutCompact: Story = {
+    args: createCoreFilterStoryArgs(
+        CORE_FILTER_STORY_PRESETS.horizontalCompact,
+    ),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_HORIZONTAL_PROVIDERS,
+        }),
+    ],
+};
+
+export const HorizontalLayoutMobile: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mobile),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_HORIZONTAL_PROVIDERS,
+        }),
+    ],
+    parameters: {
+        viewport: {
+            defaultViewport: "mobilePortrait",
+        },
+    },
+};
+
+export const HorizontalLayoutEmpty: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.horizontal),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_HORIZONTAL_EMPTY_PROVIDERS,
         }),
     ],
 };
@@ -166,6 +231,76 @@ export const ContentError: Story = {
     decorators: [
         applicationConfig({
             providers: CORE_FILTER_FAILING_CONTENT_PROVIDERS,
+        }),
+    ],
+};
+
+export const SavedSnapshots: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const DirtySavedSnapshot: Story = {
+    args: createCoreFilterStoryArgs(CORE_FILTER_STORY_PRESETS.mockData),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_DIRTY_SNAPSHOT_PROVIDERS,
+        }),
+    ],
+};
+
+export const SnapshotsDisabled: Story = {
+    args: createCoreFilterStoryArgs({
+        ...CORE_FILTER_STORY_PRESETS.mockData,
+        features: {
+            saveStates: {
+                enabled: false,
+                read: false,
+                create: false,
+                update: false,
+                delete: false,
+            },
+        },
+    }),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const SnapshotsReadOnly: Story = {
+    args: createCoreFilterStoryArgs({
+        ...CORE_FILTER_STORY_PRESETS.mockData,
+        features: {
+            saveStates: {
+                enabled: true,
+                read: true,
+                create: false,
+                update: false,
+                delete: false,
+            },
+        },
+    }),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
+        }),
+    ],
+};
+
+export const ReadOnlyWidget: Story = {
+    args: createCoreFilterStoryArgs({
+        ...CORE_FILTER_STORY_PRESETS.mockData,
+        readOnly: true,
+    }),
+    decorators: [
+        applicationConfig({
+            providers: CORE_FILTER_FIXTURE_PROVIDERS,
         }),
     ],
 };

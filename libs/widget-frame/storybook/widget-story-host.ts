@@ -1,15 +1,20 @@
 import { NgComponentOutlet } from "@angular/common";
-import { Component, computed, input, type Type } from "@angular/core";
+import { Component, computed, inject, input, type Type } from "@angular/core";
 import type { DsBadgeVariant, DsCardIconTone } from "@design-system/ui";
 import {
     DEFAULT_WIDGET_FRAME_CONFIG,
     type WidgetActionHandler,
+    type WidgetFeatureAccess,
     type WidgetHostInputs,
     type WidgetMetadata,
 } from "@shared-state/shared-state";
 import type { Meta } from "@storybook/angular-vite";
 import { fn } from "storybook/test";
-import { WidgetFrame, type WidgetFrameVariant } from "../src/index";
+import {
+    WidgetFrame,
+    WidgetHeaderSlotService,
+    type WidgetFrameVariant,
+} from "../src/index";
 
 const WIDGET_STORY_ICON_TONES: DsBadgeVariant[] = [
     "neutral",
@@ -59,6 +64,8 @@ export interface WidgetStoryHostArgs {
     readonly showRetry: boolean;
     readonly onRetry?: () => void;
     readonly dialogContext?: Readonly<Record<string, string>>;
+    readonly readOnly?: boolean;
+    readonly features?: Readonly<Record<string, WidgetFeatureAccess>>;
 }
 
 export interface WidgetStoryHostInputOptions {
@@ -101,6 +108,8 @@ export const widgetStoryArgTypes: NonNullable<
     showRetry: { control: "boolean" },
     onRetry: { control: false, table: { disable: true } },
     dialogContext: { control: "object" },
+    readOnly: { control: "boolean" },
+    features: { control: "object" },
     host: { control: false, table: { disable: true } },
 };
 
@@ -138,6 +147,8 @@ export function createWidgetStoryHostArgs(
         error: undefined,
         showRetry: true,
         dialogContext: undefined,
+        readOnly: false,
+        features: undefined,
         ...overrides,
     };
 }
@@ -155,6 +166,8 @@ export function createWidgetStoryHostInputs(
         workspaceId: options.workspaceId ?? "storybook",
         widgetId: options.widgetId ?? `${metadata.type}-story`,
         onAction: actionSpy,
+        readOnly: args.readOnly ?? false,
+        ...(args.features ? { features: args.features } : {}),
         ...(args.dialogContext
             ? { dialog: { context: args.dialogContext } }
             : {}),
@@ -194,6 +207,7 @@ export function createWidgetStoryHostInputs(
                 [loading]="frame().loading"
                 [error]="frame().error || undefined"
                 [showRetry]="frame().showRetry"
+                [headerTemplate]="headerTemplate()"
                 (retry)="onFrameRetry()"
             >
                 <ng-container
@@ -231,6 +245,8 @@ export function createWidgetStoryHostInputs(
     ],
 })
 export class WidgetStoryHost {
+    private readonly headerSlots = inject(WidgetHeaderSlotService);
+
     readonly component = input.required<Type<unknown>>();
     readonly host = input.required<WidgetHostInputs>();
     readonly frame = input.required<WidgetStoryHostArgs>();
@@ -240,6 +256,14 @@ export class WidgetStoryHost {
     protected readonly inputs = computed<Record<string, unknown>>(() => ({
         host: this.host(),
     }));
+    protected readonly headerTemplate = computed(() => {
+        const host = this.host();
+        return this.headerSlots.template({
+            appId: host.appId,
+            workspaceId: host.workspaceId,
+            widgetId: host.widgetId,
+        });
+    });
 
     protected onFrameRetry(): void {
         this.frame().onRetry?.();

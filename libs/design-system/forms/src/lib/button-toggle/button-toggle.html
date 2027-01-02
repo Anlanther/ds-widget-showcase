@@ -32,10 +32,11 @@
         >
             @if (option.icon) {
             <ds-icon [name]="option.icon" size="sm" aria-hidden="true" />
-            }
+            } @if (option.label) {
             <span class="ds-button-toggle__button-label"
                 >{{ option.label }}</span
             >
+            }
         </button>
         }
     </div>

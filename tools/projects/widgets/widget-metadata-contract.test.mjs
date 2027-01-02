@@ -35,9 +35,9 @@ const baseMetadata = {
     defaultRows: 4,
 };
 
-test("host contract version is 2.0.0", async () => {
+test("host contract version is 2.2.0", async () => {
     const contract = await loadContract();
-    assert.equal(contract.WIDGET_HOST_CONTRACT_VERSION, "2.0.0");
+    assert.equal(contract.WIDGET_HOST_CONTRACT_VERSION, "2.2.0");
     assert.deepEqual(contract.DEFAULT_WIDGET_FRAME_CONFIG, {
         hideHeader: false,
         transparentBackground: false,

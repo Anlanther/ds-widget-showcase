@@ -26,6 +26,12 @@ The second exemplar is `@widget-kit/chat` in `libs/widget-kit/chat`:
 - Markdown rendering, sanitization, lazy syntax highlighting, and markdown SCSS stay in `wk-markdown`; do not add global markdown CSS or provider SDK types.
 - Read `libs/widget-kit/chat/docs/chat.md` before changing chat APIs.
 
+## `@widget-kit/saved-views`
+
+- `libs/widget-kit/saved-views` owns the shared `WkSavedViews` selector, action buttons, and create/delete/switch dialogs plus bounded saved-view name and creation validation helpers.
+- Keep persisted saved-view slices, snapshot payloads, feature gating, and product copy in the consuming widget; pass views, active id, dirty, permissions, copy, limits, and test ID prefix through inputs and map outputs to store intents.
+- Read `libs/widget-kit/saved-views/docs/saved-views.md` before changing saved-view APIs.
+
 ## `@widget-kit/chart`
 
 The third exemplar is `@widget-kit/chart` in `libs/widget-kit/chart`:

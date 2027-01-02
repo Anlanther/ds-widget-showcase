@@ -1,0 +1,25 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+}
+
+.cfilter-tile {
+    flex: 1 1 auto;
+    width: 100%;
+}
+
+.cfilter-tile__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-2);
+    min-width: 0;
+}
+
+.cfilter-tile__title {
+    @include ds.muted-text(sm);
+    @include ds.label-text();
+    @include ds.truncate();
+    min-width: 0;
+}

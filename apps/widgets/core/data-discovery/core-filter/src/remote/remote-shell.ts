@@ -9,7 +9,10 @@ import CORE_FILTER_METADATA from "../app/constants/core-filter.metadata";
     imports: [WidgetPreviewShell, CoreFilter],
     template: `
         <main class="remote-shell">
-            <app-widget-preview-shell [metadata]="metadata">
+            <app-widget-preview-shell
+                [metadata]="metadata"
+                [headerSlotKey]="headerSlotKey"
+            >
                 <app-core-filter [host]="host" />
             </app-widget-preview-shell>
         </main>
@@ -36,5 +39,10 @@ export class RemoteShell {
         workspaceId: "preview",
         appId: "preview",
         onAction: () => undefined,
+    };
+    protected readonly headerSlotKey = {
+        appId: this.host.appId,
+        workspaceId: this.host.workspaceId,
+        widgetId: this.host.widgetId,
     };
 }

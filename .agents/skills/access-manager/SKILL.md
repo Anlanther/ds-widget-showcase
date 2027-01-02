@@ -37,13 +37,14 @@ Read only the files a step needs.
 
 ## 2. Change the model and fixtures
 
-1. Update backend policy validation, evaluation, state or routes in `tools/local-backend/auth/access-policy/` and, where identity changes, `tools/local-backend/auth/oauth/mock-identity.mjs`.
-2. Keep `WORKSPACE_ROLES` derived from the backend capability registry and keep showcase `USER_ROLES` and `USER_ROLE_LABELS` aligned.
+1. Update backend policy validation, evaluation, state or routes in `tools/local-backend/auth/access-policy/`, feature-gated widget-state validation in `tools/local-backend/features/widget-features.mjs` when a widget feature protects persisted state, and `tools/local-backend/auth/oauth/mock-identity.mjs` for persona or role changes.
+2. Keep `WORKSPACE_ROLES` derived from the backend capability registry and keep showcase `USER_ROLES` and `USER_ROLE_LABELS` aligned; the current baseline has `workspace-admin` with full capabilities and `tester` with no capabilities, with `admin` and `tester` personas both in `team-core`.
 3. Update client access models, services, persistence and admin UI under `apps/showcase/src/app/core/state/access*.ts`, `auth*.ts`, `features/access/`, and the access entry points in app cards and workspace sidebar.
 4. Preserve revision checks and reject stale writes with `409`.
 5. Preserve hidden filtering, locked mounting, readOnly propagation and capability checks at the backend write boundary.
 6. Update seeded access policy state in `tools/local-backend/auth/access-policy/state.mjs` only for reviewed committed behavior; record runtime admin edits separately until moved to seeds.
 7. Update the app permission matrix in `configuration/docs/app-<slug>.md` for affected apps through `app-creator` and `doc-manager`.
+8. Preserve widget feature defaults, read-required write semantics, cleanup pruning exceptions, and fail-closed unresolved placement behavior when changing feature gating.
 
 ## 3. Keep identity and policies honest
 
@@ -51,7 +52,10 @@ Read only the files a step needs.
 - Never rename a role or group referenced by policies without migrating all policy selectors.
 - Never reference a role in a policy before registering it in backend role capabilities; invalid selectors are dropped on normalization.
 - Use groups and access policies when only visibility or readOnly behavior changes, but add a role when a user type must not receive admin capabilities.
-- Treat action-level authorization as a platform GAP; do not hide widgets based on hardcoded role names.
+- Model widget feature enablement and CRUD action permissions as `features` on widget resource access policies with optional role and group allowlists; omitted entries default to enabled with all actions allowed and no implicit admin bypass exists.
+- Propagate resolved widget feature access through `WidgetHostInputs.features` using `AccessService.widgetFeatureAccess()` and enforce gated widget-state slices at the backend read and write boundary through the widget feature registry.
+- Keep `/api/me/workspace-widgets` writable by authenticated sessions so per-user placements exist for backend widget-type resolution; keep `manageWidgets` for admin layout editing and catalog operations.
+- Non-widget or cross-domain action-level authorization remains a platform GAP; do not hide widgets based on hardcoded role names.
 - Record undefined-action, denied-action or audit-log requirements as GAPs with options and owners.
 - Do not grant an implicit admin bypass for policies.
 
@@ -77,7 +81,7 @@ Check before reporting:
 1. Access levels and most-restrictive combination semantics are preserved.
 2. Hidden resources are omitted, locked resources are not mounted, and readOnly resources are inert.
 3. Policy role selectors only reference registered roles.
-4. Session capabilities and access decisions remain backend-computed.
+4. Session capabilities, access decisions, and widget feature permissions remain backend-computed and backend-enforced for gated widget-state slices.
 5. Tests and docs cover every affected persona and policy outcome.
 6. State reset or migration steps are reported clearly.
 7. Run `showcase-rubric` at the end of the change and include its scores, blockers and core or owner requests in the report.

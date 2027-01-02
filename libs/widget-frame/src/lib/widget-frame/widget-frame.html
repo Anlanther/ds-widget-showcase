@@ -127,6 +127,14 @@
                 } }
             </div>
         </div>
+        @if (!isCollapsed() && headerTemplate()) {
+        <div
+            class="widget-frame__widget-header"
+            data-test="wframe-widget-header"
+        >
+            <ng-container [ngTemplateOutlet]="headerTemplate()!" />
+        </div>
+        }
     </header>
     } @if (isHeaderless() && (manageable() || showFloatingRestore())) {
     <div class="widget-frame__floating-actions">
@@ -187,7 +195,14 @@
             </ds-button>
             }
         </ds-empty-state>
-        } @else {
+        } @else { @if (isHeaderless() && headerTemplate()) {
+        <div
+            class="widget-frame__widget-header widget-frame__widget-header--strip"
+            data-test="wframe-widget-header"
+        >
+            <ng-container [ngTemplateOutlet]="headerTemplate()!" />
+        </div>
+        }
         <div
             class="widget-frame__content"
             data-test="wframe-content"

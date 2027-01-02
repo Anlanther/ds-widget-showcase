@@ -12,6 +12,7 @@ import {
     DsHeader,
     DsHeaderAction,
     type DsHeaderIconPosition,
+    type DsHeaderLevel,
 } from "../header/header";
 
 export type DsCardVariant = "default" | "outlined" | "elevated" | "filled";
@@ -79,6 +80,8 @@ export class DsCard {
     readonly sizing = input<DsCardSizing>("content");
     /** Visible heading text. */
     readonly heading = input<string | undefined>(undefined);
+    /** Heading level from 1 through 6 that selects the heading element. */
+    readonly headingLevel = input<DsHeaderLevel>(2);
     /** Secondary header text. */
     readonly subheading = input<string | undefined>(undefined);
     /** Icon registry key. */

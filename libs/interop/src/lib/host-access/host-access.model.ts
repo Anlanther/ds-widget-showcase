@@ -30,12 +30,34 @@ export interface HostAccessRule {
     readonly reason?: string;
 }
 
+export type HostWidgetFeatureAction = "create" | "read" | "update" | "delete";
+
+export interface HostWidgetFeatureActionSelector {
+    readonly roles?: readonly string[];
+    readonly groups?: readonly string[];
+}
+
+export interface HostWidgetFeaturePolicy {
+    readonly enabled: boolean;
+    readonly actions?: Partial<
+        Record<HostWidgetFeatureAction, HostWidgetFeatureActionSelector>
+    >;
+}
+
+export interface HostWidgetFeatureDefinition {
+    readonly key: string;
+    readonly label: string;
+    readonly description?: string;
+    readonly actions?: readonly HostWidgetFeatureAction[];
+}
+
 export interface HostAccessPolicy {
     readonly id: string;
     readonly resource: HostAccessResource;
     readonly visibleTo?: HostAccessPrincipalSelector;
     readonly audienceReason?: string;
     readonly rules: readonly HostAccessRule[];
+    readonly features?: Readonly<Record<string, HostWidgetFeaturePolicy>>;
 }
 
 export interface HostAccessAppTarget {
@@ -53,6 +75,9 @@ export interface HostAccessAppTarget {
 export interface HostAccessTargets {
     readonly apps: readonly HostAccessAppTarget[];
     readonly widgetTypes: readonly string[];
+    readonly features?: Readonly<
+        Record<string, readonly HostWidgetFeatureDefinition[]>
+    >;
 }
 
 export interface HostAccessPrincipals {

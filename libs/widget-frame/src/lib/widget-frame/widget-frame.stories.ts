@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/angular-vite";
 import type { WidgetFrameVariant } from "./widget-frame";
 import { WidgetFrame } from "./widget-frame";
-import { WidgetContent } from "./widget-content";
+import {
+    WidgetContent,
+    WidgetContentFooter,
+    WidgetContentHeader,
+} from "./widget-content";
 
 interface WidgetFrameArgs {
     variant: WidgetFrameVariant;
@@ -24,6 +28,9 @@ interface WidgetFrameArgs {
     error: string;
     showRetry: boolean;
     bodyText: string;
+    showContentHeader: boolean;
+    showContentFooter: boolean;
+    showWidgetHeader: boolean;
 }
 
 const meta: Meta<WidgetFrameArgs> = {
@@ -50,6 +57,9 @@ const meta: Meta<WidgetFrameArgs> = {
         showRetry: true,
         bodyText:
             "Widget content stretches to the available frame height and scrolls inside the frame when it overflows.",
+        showContentHeader: false,
+        showContentFooter: false,
+        showWidgetHeader: false,
     },
     argTypes: {
         variant: {
@@ -68,7 +78,12 @@ const meta: Meta<WidgetFrameArgs> = {
             onToggleMaximize: () => undefined,
         },
         moduleMetadata: {
-            imports: [WidgetFrame, WidgetContent],
+            imports: [
+                WidgetFrame,
+                WidgetContent,
+                WidgetContentHeader,
+                WidgetContentFooter,
+            ],
         },
         template: `
             <div style="height: 360px; max-width: 720px;">
@@ -92,6 +107,7 @@ const meta: Meta<WidgetFrameArgs> = {
                     [loading]="loading"
                     [error]="error || undefined"
                     [showRetry]="showRetry"
+                    [headerTemplate]="showWidgetHeader ? widgetHeader : undefined"
                     (edit)="onEdit()"
                     (remove)="onRemove()"
                     (retry)="onRetry()"
@@ -100,9 +116,19 @@ const meta: Meta<WidgetFrameArgs> = {
                     (toggleMaximize)="onToggleMaximize()"
                 >
                     <app-widget-content>
+                        @if (showContentHeader) {
+                        <span widgetContentHeader>Content header</span>
+                        } @if (showContentFooter) {
+                        <span widgetContentFooter>Content footer</span>
+                        }
                         <p>{{ bodyText }}</p>
                     </app-widget-content>
                 </app-widget-frame>
+                <ng-template #widgetHeader>
+                    <span data-test="wframe-widget-header-demo"
+                        >Widget header actions</span
+                    >
+                </ng-template>
             </div>
         `,
     }),
@@ -162,6 +188,33 @@ export const Loading: Story = {
 export const ErrorState: Story = {
     args: {
         error: "The exposure service did not respond within the expected time.",
+    },
+};
+
+export const ProjectedContentHeaderAndFooter: Story = {
+    args: {
+        showContentHeader: true,
+        showContentFooter: true,
+    },
+};
+
+export const WidgetHeaderSlot: Story = {
+    args: {
+        showWidgetHeader: true,
+    },
+};
+
+export const HeaderlessWidgetHeaderSlot: Story = {
+    args: {
+        hideHeader: true,
+        showWidgetHeader: true,
+    },
+};
+
+export const CollapsedWidgetHeaderSlot: Story = {
+    args: {
+        collapsed: true,
+        showWidgetHeader: true,
     },
 };
 

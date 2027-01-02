@@ -74,6 +74,7 @@ Some component families intentionally do not use a full-body `ds-empty-state`:
 - `WkChart` renders a `wkchart-loading` overlay with `ds-spinner` over the chart canvas while chart options load, so the chart container keeps its height and the loading state does not replace the canvas; see [charts.md](./charts.md).
 - `ds-table` renders a single loading status row with `ds-spinner` and `loadingText` inside the table when `loading` is true, so headers stay visible; see [design-system-components-data.md](../libs/design-system/data/docs/design-system-components-data.md).
 - `ds-button` and `ds-icon-button` render inline spinners and disable interaction through their `loading` input; see [design-system-components.md](../libs/design-system/ui/docs/design-system-components.md).
+- Core Filter loads service-backed filter options per active filter with independent `resource()` instances, rendering a compact `ds-spinner` loading block or an inline error with Retry inside the filter until options resolve; see [core-filter.md](../apps/widgets/core/data-discovery/core-filter/docs/core-filter.md).
 
 ## Failure and retry rules
 
@@ -86,7 +87,7 @@ Some component families intentionally do not use a full-body `ds-empty-state`:
 Each widget story set covers the loading and error stages with the stories validated by `npm run storybook:docs:check`:
 
 - `LoadingWorkspace`, `LoadingWindow`, and `LoadingPreview` set frame `loading: true` in the `workspace`, `window`, and `preview` variants for the host-owned remote component loading stage.
-- `LoadingContent` uses a deterministic pending service or interop stub so the widget renders its own full-body `ds-empty-state` loading copy with `fill`, `framed`, and `loading`.
+- `LoadingContent` uses a deterministic pending service or interop stub so the widget renders its own loading copy, such as a full-body `ds-empty-state` or per-filter option loading states in Core Filter; partial-loading stories such as Core Filter `LoadingPartialContent` show some filters loaded while others are still loading.
 - `LoadingAction` is required where the widget has an in-flight action and uses a deferred service stub so the action control shows its loading state.
 - `ErrorWorkspace` and `ErrorWindow` set frame `error` with `showRetry` and an Actions retry spy for the frame failure stage.
 - `ContentError` uses a failing service override so the widget renders its full-body `ds-empty-state` error with Retry.

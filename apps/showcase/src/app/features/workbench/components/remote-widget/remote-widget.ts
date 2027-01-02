@@ -12,10 +12,14 @@ import type {
     WidgetAction,
     WidgetActionHandler,
     WidgetDialogInputs,
+    WidgetFeatureAccess,
     WidgetHostInputs,
 } from "@shared-state/shared-state";
 import type { WidgetFrameVariant } from "@widget-frame/widget-frame";
-import { WidgetFrame } from "@widget-frame/widget-frame";
+import {
+    WidgetFrame,
+    WidgetHeaderSlotService,
+} from "@widget-frame/widget-frame";
 import { WidgetCatalog } from "../../../../core/federation/widget-catalog";
 import { WidgetUsageService } from "../../../../core/federation/widget-usage.service";
 import type { WorkspaceWidget } from "../../models/workbench.model";
@@ -32,6 +36,7 @@ export class RemoteWidget {
     private readonly loader = inject(RemoteWidgetLoader);
     private readonly catalog = inject(WidgetCatalog);
     private readonly usage = inject(WidgetUsageService);
+    private readonly headerSlots = inject(WidgetHeaderSlotService);
 
     readonly type = input.required<string>();
     readonly widget = input.required<WorkspaceWidget>();
@@ -47,6 +52,9 @@ export class RemoteWidget {
     readonly canMaximize = input<boolean>(false);
     readonly canClose = input<boolean>(false);
     readonly readOnly = input<boolean>(false);
+    readonly features = input<Readonly<Record<string, WidgetFeatureAccess>>>(
+        {},
+    );
     readonly dialog = input<WidgetDialogInputs | undefined>(undefined);
 
     readonly action = output<WidgetAction>();
@@ -79,6 +87,14 @@ export class RemoteWidget {
     protected readonly frameTitle = computed(
         () => this.title() ?? this.widget().metadata.name,
     );
+    protected readonly headerTemplate = computed(() => {
+        const widget = this.widget();
+        return this.headerSlots.template({
+            appId: this.appId(),
+            workspaceId: this.workspaceId(),
+            widgetId: widget.metadata.uuid,
+        });
+    });
 
     protected readonly loadedComponent = resource({
         params: () => this.type(),
@@ -127,6 +143,7 @@ export class RemoteWidget {
                 appId: this.appId(),
                 onAction: this.forwardAction,
                 readOnly: this.readOnly(),
+                features: this.features(),
                 ...(dialog ? { dialog } : {}),
             };
             return { host: inputs };

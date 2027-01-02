@@ -15,16 +15,18 @@ The showcase host loads these objects at runtime in manifest preview mode and re
 - `icon` and `iconTone` control menu and host-owned widget frame chrome.
 - `defaultCols` and `defaultRows` set the initial grid size; the host clamps values to its grid bounds.
 - `publishes` and `subscribes` optionally list versioned interop message wire values the widget publishes or subscribes to, so validation can check publisher and subscriber links without loading the remote.
-- `hostContractRange` declares the semver range of host widget contracts the widget supports; the current host contract version is `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`) and must match `configuration/host/runtime-profile.json`.
-- Host contract `2.0.0` makes widget remotes content-only: the host owns the widget frame, window chrome, and frame actions, while widgets receive identity, optional dialog context, and `onAction`. Widget metadata declares `hostContractRange: "^2.0.0"`.
+- `hostContractRange` declares the semver range of host widget contracts the widget supports; the current host contract version is `WIDGET_HOST_CONTRACT_VERSION` (`2.2.0`) and must match `configuration/host/runtime-profile.json`.
+- Host contract `2.0.0` makes widget remotes content-only: the host owns the widget frame, window chrome, and frame actions, while widgets receive identity, optional dialog context, and `onAction`.
+- Host contract `2.2.0` adds the shared widget frame header slot and headerless strip support so widgets can contribute header controls through `WidgetHeaderSlotService` while remaining content-only; widgets using the slot declare `hostContractRange: "^2.2.0"`, and widgets that only use earlier additions may keep `^2.1.0` or `^2.0.0`.
 - The optional `host().dialog` context remains part of the content contract, and widgets that treat dialog context as optional fall back to normal behavior when it is absent.
 - `requiredSingletons` maps shared runtime packages to semver ranges that must be satisfied by the host runtime profile before a release can activate.
 - `stateSchemaVersion` records the persisted widget state schema version so release descriptors and rollback decisions keep migrations readable across a rollback window.
+- `features` declares admin-controlled widget features with `key`, `label`, optional `description`, and optional CRUD `actions`; admin access editors discover feature definitions from loaded widget metadata.
 - `frame` optionally sets the default `WidgetFrameConfig` for placements of the widget type, with boolean `hideHeader` and `transparentBackground` fields.
   Missing keys fall back to `DEFAULT_WIDGET_FRAME_CONFIG`, where both values are `false`.
   Per-placement overrides stored on workspace widget instances take precedence over this widget-type default, and widget metadata defaults take precedence over the global default.
 
-`isWidgetMetadata()` validates required strings, tag entries, icon tone values, positive integer default sizes, optional `publishes` and `subscribes` string arrays, optional `hostContractRange`, optional `requiredSingletons` string records, optional positive integer `stateSchemaVersion`, and optional `frame` objects whose known keys are booleans.
+`isWidgetMetadata()` validates required strings, tag entries, icon tone values, positive integer default sizes, optional `publishes` and `subscribes` string arrays, optional `hostContractRange`, optional `requiredSingletons` string records, optional positive integer `stateSchemaVersion`, optional `features` arrays with feature definitions, and optional `frame` objects whose known keys are booleans.
 Unknown `frame` keys and non-boolean frame values are rejected.
 `npx nx run projects:check` validates that declared capability values match wire values in the interop message catalog and that each widget metadata module can be read without executing the remote.
 `npx nx run releases:check` validates that release descriptors match this metadata source and satisfy host compatibility ranges.
@@ -49,7 +51,7 @@ export const NOTES_WIDGET_METADATA: WidgetMetadata = {
     defaultRows: 4,
     publishes: [],
     subscribes: [],
-    hostContractRange: "^2.0.0",
+    hostContractRange: "^2.2.0",
     requiredSingletons: {
         "@angular/core": "~22.3.0",
         rxjs: "~7.8.0",

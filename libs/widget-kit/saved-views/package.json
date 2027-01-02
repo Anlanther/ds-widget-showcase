@@ -1,0 +1,15 @@
+{
+    "name": "@widget-kit/saved-views",
+    "version": "0.0.1",
+    "description": "Shared saved-view selector, bounded collection validation, and create, update, delete, and dirty-switch dialogs for widgets.",
+    "peerDependencies": {
+        "@angular/core": "^22.0.0",
+        "@design-system/forms": "0.0.1",
+        "@design-system/layout": "0.0.1",
+        "@design-system/overlays": "0.0.1",
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1",
+        "rxjs": "~7.8.0"
+    },
+    "sideEffects": false
+}

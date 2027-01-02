@@ -1,10 +1,36 @@
+@if (loading()) {
+<div class="cfilter-options-state" data-test="cfilter-country-loading">
+    <ds-spinner size="sm" [label]="optionCopy.countryLoadingLabel" />
+    <span class="cfilter-options-state__text">
+        {{ optionCopy.countryLoadingText }}
+    </span>
+</div>
+} @else if (optionsError()) {
+<div
+    class="cfilter-options-state cfilter-options-state--error"
+    role="alert"
+    data-test="cfilter-country-error"
+>
+    <span class="cfilter-options-state__text">{{ optionsError() }}</span>
+    <ds-button
+        variant="secondary"
+        size="sm"
+        data-test="cfilter-country-retry"
+        (clicked)="retry.emit()"
+    >
+        {{ copy.retryLabel }}
+    </ds-button>
+</div>
+} @else {
 <ds-select
     data-test="cfilter-country"
-    label="Countries"
+    [label]="label()"
+    [ariaLabel]="ariaName"
     placeholder="Select countries"
     [multiple]="true"
     [clearable]="true"
-    [options]="options"
+    [options]="options()"
     [value]="value()"
     (valueChange)="onValueChange($event)"
 />
+}

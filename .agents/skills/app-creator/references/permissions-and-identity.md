@@ -31,6 +31,7 @@ Policy fields:
 - optional `visibleTo` allowlist of roles and groups; non-matching subjects resolve hidden
 - optional `audienceReason`
 - rules with `readOnly`, `locked` or `hidden`, roles or groups, and an optional reason
+- widget resources may declare optional `features` keyed by feature key with `enabled` and `create`, `read`, `update`, and `delete` role or group allowlists; omitted feature entries default to enabled with all actions allowed
 
 Policy IDs follow `app:<appId>`, `workspace:<appId>:<workspaceKey>`, `widget:<appId>:<workspaceKey>:<widgetType>` and `widget:<widgetType>`.
 Admin policy writes require `manageAccess`, use `expectedRevision`, and reject stale revisions with `409`.
@@ -40,7 +41,7 @@ Admin policy writes require `manageAccess`, use `expectedRevision`, and reject s
 - `AuthSession` carries a singular `role`, plus `groups`, `teams`, `capabilities`, `access` and expiry.
 - Policy role selectors are validated against `WORKSPACE_ROLES`; currently only `workspace-admin` exists.
 - Groups are arbitrary fixture groups from `tools/local-backend/auth/oauth/mock-identity.mjs`.
-- The current baseline is one `admin` persona with `workspace-admin`, group `showcase-admins`, team `team-core`, and empty seeded access policies.
+- The current baseline has an `admin` persona with `workspace-admin`, group `showcase-admins`, and team `team-core`, plus a `tester` persona with role `tester`, group `showcase-testers`, and team `team-core`, with empty seeded access policies.
 - Showcase `USER_ROLES` and role labels are a separate contract and must stay aligned with backend roles.
 - Unknown roles receive no capabilities.
 - Invalid role selectors in policies are dropped on normalization.
@@ -50,8 +51,8 @@ Admin policy writes require `manageAccess`, use `expectedRevision`, and reject s
 Platform capabilities are `manageWidgets`, `manageWorkspaces`, `manageApps`, `manageAccess` and `switchAppChannel`.
 They are not per-app action permissions.
 
-The platform does not express action-level RBAC.
-Treat requirements such as "may propose but not approve" or "may stress data but not select a fund" as platform GAPs.
+Widget feature CRUD permissions are expressed through widget resource `features` policies, passed to widgets in `WidgetHostInputs.features`, and enforced for registered gated widget-state slices by the local backend.
+Other action-level requirements such as "may propose but not approve" or "may stress data but not select a fund" remain platform GAPs.
 Never make widgets inspect role names directly.
 Components must consume backend access decisions and platform capabilities, and UI filtering is not a security boundary.
 

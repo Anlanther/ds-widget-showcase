@@ -1,17 +1,15 @@
-import { Component, computed, inject, input, signal } from "@angular/core";
 import {
-    DsButton,
-    DsEmptyState,
-    DsIconButton,
-} from "@design-system/ui";
-import { DsSelect } from "@design-system/forms";
-import type { DsSelectValue } from "@design-system/forms";
-import {
-    DsAccordion,
-    DsExpansionPanel,
-    DsExpansionPanelAction,
-} from "@design-system/disclosure";
-import { DsInline, DsStack } from "@design-system/layout";
+    Component,
+    computed,
+    effect,
+    inject,
+    input,
+    viewChild,
+} from "@angular/core";
+import type { TemplateRef } from "@angular/core";
+import { DsButton, DsEmptyState } from "@design-system/ui";
+import { DEFAULT_WIDGET_FEATURE_ACCESS } from "@shared-state/shared-state";
+import type { WidgetFeatureAccess } from "@shared-state/shared-state";
 import {
     InteropMessageType,
     createInteropMessage,
@@ -23,38 +21,36 @@ import {
     widgetStateKey,
 } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
-import { WidgetContent, WidgetContentFooter } from "@widget-frame/widget-frame";
-import { CoreCompanyFilter } from "./components/company-filter/company-filter";
-import { CoreCountryFilter } from "./components/country-filter/country-filter";
-import { CoreDateFilter } from "./components/date-filter/date-filter";
-import { CoreIndustryFilter } from "./components/industry-filter/industry-filter";
-import { CoreRatingFilter } from "./components/rating-filter/rating-filter";
+import {
+    WidgetContent,
+    WidgetContentFooter,
+    WidgetHeaderSlotService,
+} from "@widget-frame/widget-frame";
+import { CoreFilterHeader } from "./components/filter-header/filter-header";
+import { CoreFilterLayoutHorizontal } from "./components/filter-layout-horizontal/filter-layout-horizontal";
+import { CoreFilterLayoutVertical } from "./components/filter-layout-vertical/filter-layout-vertical";
 import {
     CORE_FILTER_COPY,
     CORE_FILTER_STATE_KEY,
 } from "./constants/core-filter.constants";
-import { isCoreFilterKey } from "./constants/core-filter-keys.constants";
+import { CORE_FILTER_LAYOUT_STATE_KEY } from "./constants/core-filter-layout.constants";
+import {
+    CORE_FILTER_FEATURE_SAVE_STATES,
+    CORE_FILTER_SNAPSHOTS_STATE_KEY,
+} from "./constants/core-filter-snapshots.constants";
 import type { CoreFilterWidgetState } from "./models/core-filter-widget.model";
 import { CoreFilterStore } from "./state/core-filter.store";
 
 @Component({
     selector: "app-core-filter",
     imports: [
-        WidgetContent, WidgetContentFooter,
-        DsAccordion,
+        WidgetContent,
+        WidgetContentFooter,
         DsButton,
         DsEmptyState,
-        DsExpansionPanel,
-        DsExpansionPanelAction,
-        DsIconButton,
-        DsInline,
-        DsSelect,
-        DsStack,
-        CoreCompanyFilter,
-        CoreCountryFilter,
-        CoreDateFilter,
-        CoreIndustryFilter,
-        CoreRatingFilter,
+        CoreFilterHeader,
+        CoreFilterLayoutHorizontal,
+        CoreFilterLayoutVertical,
     ],
     providers: [CoreFilterStore],
     templateUrl: "./core-filter.html",
@@ -69,18 +65,33 @@ export class CoreFilter {
     private readonly identity = widgetHostIdentity(this.host);
     private readonly sharedState = inject(SharedStateService);
     private readonly interop = injectInterop(this.identity);
+    private readonly headerSlots = inject(WidgetHeaderSlotService);
+    private readonly frameHeaderTemplate =
+        viewChild<TemplateRef<unknown>>("frameHeader");
 
     protected readonly store = inject(CoreFilterStore);
     protected readonly copy = CORE_FILTER_COPY;
-    protected readonly selectedFilterKey = signal<DsSelectValue>(null, {
-        debugName: "coreFilter.selectedFilterKey",
+    protected readonly snapshotFeature = computed<WidgetFeatureAccess>(() => {
+        const feature =
+            this.host().features?.[CORE_FILTER_FEATURE_SAVE_STATES] ??
+            DEFAULT_WIDGET_FEATURE_ACCESS;
+        if (this.host().readOnly) {
+            return { ...feature, create: false, update: false, delete: false };
+        }
+        if (!feature.enabled || !feature.read) {
+            return {
+                enabled: feature.enabled,
+                read: false,
+                create: false,
+                update: false,
+                delete: false,
+            };
+        }
+        return feature;
     });
-    protected readonly addFilterPlaceholder = computed(
-        () =>
-            this.store.inactiveFilterOptions().length === 0
-                ? this.copy.allFiltersAddedPlaceholder
-                : this.copy.addFilterPlaceholder,
-        { debugName: "coreFilter.addFilterPlaceholder" },
+    protected readonly canShowSnapshots = computed(
+        () => !this.host().dialog && this.snapshotFeature().read,
+        { debugName: "coreFilter.canShowSnapshots" },
     );
 
     constructor() {
@@ -89,28 +100,45 @@ export class CoreFilter {
                 this.identity.widgetId,
                 this.identity.workspaceId,
             ),
-            () =>
-                widgetStateKey({
+            {
+                filters: () =>
+                    widgetStateKey({
+                        appId: this.identity.appId(),
+                        workspaceId: this.identity.workspaceId(),
+                        widgetId: this.identity.widgetId(),
+                        key: CORE_FILTER_STATE_KEY,
+                    }),
+                snapshots: () =>
+                    widgetStateKey({
+                        appId: this.identity.appId(),
+                        workspaceId: this.identity.workspaceId(),
+                        widgetId: this.identity.widgetId(),
+                        key: CORE_FILTER_SNAPSHOTS_STATE_KEY,
+                    }),
+                layout: () =>
+                    widgetStateKey({
+                        appId: this.identity.appId(),
+                        workspaceId: this.identity.workspaceId(),
+                        widgetId: this.identity.widgetId(),
+                        key: CORE_FILTER_LAYOUT_STATE_KEY,
+                    }),
+            },
+        );
+        effect((onCleanup) => {
+            const template = this.frameHeaderTemplate();
+            if (!template) {
+                return;
+            }
+            const unregister = this.headerSlots.register(
+                {
                     appId: this.identity.appId(),
                     workspaceId: this.identity.workspaceId(),
                     widgetId: this.identity.widgetId(),
-                    key: CORE_FILTER_STATE_KEY,
-                }),
-        );
-    }
-
-
-
-
-    protected onAddFilter(value: DsSelectValue): void {
-        if (typeof value === "string" && isCoreFilterKey(value)) {
-            this.store.addFilter(value);
-        }
-        this.selectedFilterKey.set(null);
-    }
-
-    protected removeFilterLabel(displayName: string): string {
-        return `Remove ${displayName} filter`;
+                },
+                template,
+            );
+            onCleanup(unregister);
+        });
     }
 
     protected broadcastFilters(): void {

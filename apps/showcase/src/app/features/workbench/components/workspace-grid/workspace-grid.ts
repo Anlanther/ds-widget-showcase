@@ -74,10 +74,23 @@ export class WorkspaceGrid {
                 if (decision.level === "hidden") {
                     return [];
                 }
+                const metadata = this.catalog.entryFor(widget.type)?.metadata;
                 const frame = resolveWidgetFrameConfig(
                     widget.frame,
-                    this.catalog.entryFor(widget.type)?.metadata.frame,
+                    metadata?.frame,
                 );
+                const features: Record<
+                    string,
+                    ReturnType<AccessService["widgetFeatureAccess"]>
+                > = {};
+                for (const feature of metadata?.features ?? []) {
+                    features[feature.key] = this.access.widgetFeatureAccess(
+                        this.appId(),
+                        this.workspaceId(),
+                        widget.type,
+                        feature.key,
+                    );
+                }
                 return [
                     {
                         widget,
@@ -85,6 +98,7 @@ export class WorkspaceGrid {
                         readOnly: decision.level === "readOnly",
                         lockReason: decision.reason,
                         readOnlyReason: decision.reason,
+                        features,
                         collapsed:
                             !frame.hideHeader &&
                             this.collapse.isCollapsed(widget.type),

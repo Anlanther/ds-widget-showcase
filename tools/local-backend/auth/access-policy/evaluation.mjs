@@ -1,6 +1,13 @@
 import { isRecord } from "../../../shared/validation/validation.mjs";
 import { appWorkspaceId } from "../../catalog/values.mjs";
 import { createSeedAccessPolicyState } from "./state.mjs";
+import {
+    ensureFeatureTarget,
+    evaluateFeatureEntry,
+    mergeFeatureAccess,
+} from "./feature-evaluation.mjs";
+
+export { resolveWidgetFeatureAccess } from "./feature-evaluation.mjs";
 
 const ACCESS_WEIGHT = {
     visible: 0,
@@ -97,37 +104,80 @@ export function buildEffectiveAccess(subjectOrGroups, policyState) {
     const workspaces = {};
     const widgets = {};
     const globalWidgets = {};
+    const widgetFeatures = {};
+    const globalWidgetFeatures = {};
     for (const policy of policies) {
         if (!policy || !policy.resource) {
             continue;
         }
         const decision = evaluatePolicy(policy, subject);
-        if (decision.level === "visible") {
-            continue;
-        }
-        const { resource } = policy;
-        if (resource.kind === "app") {
-            addDecision(apps, resource.appId, decision);
-        } else if (resource.kind === "workspace") {
-            addDecision(
-                workspaces,
-                appWorkspaceId(resource.appId, resource.workspaceKey),
-                decision,
-            );
-        } else if (resource.kind === "widget") {
-            if (resource.appId && resource.workspaceKey) {
-                const workspaceId = appWorkspaceId(
-                    resource.appId,
-                    resource.workspaceKey,
+        if (decision.level !== "visible") {
+            const { resource } = policy;
+            if (resource.kind === "app") {
+                addDecision(apps, resource.appId, decision);
+            } else if (resource.kind === "workspace") {
+                addDecision(
+                    workspaces,
+                    appWorkspaceId(resource.appId, resource.workspaceKey),
+                    decision,
                 );
-                if (!isRecord(widgets[workspaceId])) {
-                    widgets[workspaceId] = {};
+            } else if (resource.kind === "widget") {
+                if (resource.appId && resource.workspaceKey) {
+                    const workspaceId = appWorkspaceId(
+                        resource.appId,
+                        resource.workspaceKey,
+                    );
+                    if (!isRecord(widgets[workspaceId])) {
+                        widgets[workspaceId] = {};
+                    }
+                    addDecision(
+                        widgets[workspaceId],
+                        resource.widgetType,
+                        decision,
+                    );
+                } else {
+                    addDecision(globalWidgets, resource.widgetType, decision);
                 }
-                addDecision(widgets[workspaceId], resource.widgetType, decision);
-            } else {
-                addDecision(globalWidgets, resource.widgetType, decision);
             }
         }
+        if (policy.resource.kind !== "widget" || !isRecord(policy.features)) {
+            continue;
+        }
+        const scopedWorkspaceId =
+            policy.resource.appId && policy.resource.workspaceKey
+                ? appWorkspaceId(
+                      policy.resource.appId,
+                      policy.resource.workspaceKey,
+                  )
+                : undefined;
+        for (const [featureKey, entry] of Object.entries(policy.features)) {
+            const featureDecision = evaluateFeatureEntry(entry, subject);
+            if (!featureDecision) {
+                continue;
+            }
+            const target = scopedWorkspaceId
+                ? ensureFeatureTarget(
+                      widgetFeatures,
+                      scopedWorkspaceId,
+                      policy.resource.widgetType,
+                  )
+                : ensureFeatureTarget(
+                      globalWidgetFeatures,
+                      policy.resource.widgetType,
+                  );
+            target[featureKey] = mergeFeatureAccess(
+                target[featureKey],
+                featureDecision,
+            );
+        }
     }
-    return { apps, workspaces, widgets, globalWidgets };
+    return {
+        apps,
+        workspaces,
+        widgets,
+        globalWidgets,
+        widgetFeatures,
+        globalWidgetFeatures,
+    };
 }
+

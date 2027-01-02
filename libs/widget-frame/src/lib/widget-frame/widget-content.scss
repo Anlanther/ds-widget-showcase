@@ -20,6 +20,17 @@
     min-height: 0;
 }
 
+.widget-content__header {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--ds-space-2);
+    min-width: 0;
+    padding: var(--ds-space-3);
+    border-bottom: 1px solid var(--ds-color-border);
+}
+
 .widget-content__body {
     box-sizing: border-box;
     display: flex;

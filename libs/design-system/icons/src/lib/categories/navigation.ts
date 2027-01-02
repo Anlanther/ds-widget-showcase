@@ -33,6 +33,12 @@ export const NAVIGATION_ICONS = {
             "M3 14h7v7H3z",
         ],
     },
+    rows: {
+        paths: ["M4 5h16v5H4z", "M4 14h16v5H4z"],
+    },
+    columns: {
+        paths: ["M5 4h5v16H5z", "M14 4h5v16h-5z"],
+    },
     layers: {
         paths: ["m12 2 9 5-9 5-9-5 9-5Z", "m3 12 9 5 9-5", "m3 17 9 5 9-5"],
     },

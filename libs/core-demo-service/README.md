@@ -1,6 +1,6 @@
 # core-demo-service
 
-Reference mock data and query service for workspace widgets, used by the grid demo and chart demo widgets.
+Reference mock data and query service for workspace widgets, used by the grid demo and chart demo widgets and by core filter for country and industry options.
 Published as `@core-demo-service/core-demo-service` and owned by `showcase-examples` under `core`.
 
 ## Documentation

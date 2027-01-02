@@ -3,10 +3,7 @@ import { HttpError, readJsonBody, respondJson } from "../../http/http.mjs";
 import { USER_ROLES, validateAccessPolicyInput } from "./model.mjs";
 import { ensureAccessPolicyState } from "./state.mjs";
 import { MOCK_PERSONAS } from "../oauth/mock-identity.mjs";
-import {
-    getCatalog,
-    requireCapability,
-} from "../../catalog/route-helpers.mjs";
+import { getCatalog, requireCapability } from "../../catalog/route-helpers.mjs";
 
 const ACCESS_CAPABILITY_MESSAGE =
     "Managing access policies requires the workspace-admin role.";
@@ -151,7 +148,10 @@ export function createAccessPolicyRoutes({ store, requireSession }) {
                         "The access policy revision is stale.",
                     );
                 }
-                const isEmpty = !policy.visibleTo && policy.rules.length === 0;
+                const isEmpty =
+                    !policy.visibleTo &&
+                    policy.rules.length === 0 &&
+                    Object.keys(policy.features ?? {}).length === 0;
                 const index = policyState.policies.findIndex(
                     (item) => item.id === policy.id,
                 );

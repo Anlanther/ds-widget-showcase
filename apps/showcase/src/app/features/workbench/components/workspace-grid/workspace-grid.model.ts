@@ -1,4 +1,7 @@
-import type { WidgetAction } from "@shared-state/shared-state";
+import type {
+    WidgetAction,
+    WidgetFeatureAccess,
+} from "@shared-state/shared-state";
 import type {
     WidgetLayout,
     WorkspaceWidget,
@@ -10,6 +13,7 @@ export interface WorkspaceWidgetView {
     readonly readOnly: boolean;
     readonly lockReason?: string;
     readonly readOnlyReason?: string;
+    readonly features: Readonly<Record<string, WidgetFeatureAccess>>;
     readonly collapsed: boolean;
 }
 

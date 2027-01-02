@@ -32,7 +32,7 @@ Key paths:
 
 - `libs/shared-state/src/lib/widget-contract.ts` - `WidgetInstanceInputs`, `WidgetDialogInputs`, `WidgetAction`, `WidgetActionHandler`, and content-only `WidgetHostInputs` including optional `dialog` context.
 - `libs/shared-state/src/lib/widget-host-identity.ts` - `widgetHostIdentity()` helper deriving `appId`, `workspaceId`, and `widgetId` signals from the host input for shared state and interop.
-- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract, `WIDGET_HOST_CONTRACT_VERSION` (`2.0.0`), and `isWidgetMetadata` validation guard.
+- `libs/shared-state/src/lib/widget-metadata.ts` - `WidgetMetadata` contract including `features`, `WIDGET_HOST_CONTRACT_VERSION` (`2.2.0`), and `isWidgetMetadata` validation guard.
 - `libs/shared-state/src/lib/shared-state.service.ts` - `SharedStateService` shared singleton store for non-persisted host-supplied widget seed state.
 - `libs/shared-state/src/lib/widget-state.ts` - `WidgetStateSeed<TState>` host seed contract; widget state interfaces and defaults live with each widget remote.
 - `libs/shared-state/src/lib/widget-state.model.ts`, `widget-state.service.ts`, and `persisted-widget-state.ts` - generic persisted widget state keys, `WidgetStateSnapshot`, `WidgetStateService`, and `PersistedWidgetState<T>`.
@@ -51,8 +51,9 @@ Shared widget content that is not shell chrome belongs in `libs/widget-kit/<doma
 
 Key paths:
 
-- `libs/widget-frame/src/lib/widget-frame/widget-frame.ts`, `widget-frame.html`, and `widget-frame.scss` - frame component, toolbar, heading, slots, and stretchable content layout.
-- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetContent`, `WidgetContentFooter`, and `WidgetPreviewShell`.
+- `libs/widget-frame/src/lib/widget-frame/widget-frame.ts`, `widget-frame.html`, and `widget-frame.scss` - frame component, toolbar, heading, widget header slot, and stretchable content layout.
+- `libs/widget-frame/src/lib/widget-frame/widget-header-slot.ts` - shared placement-keyed widget header template registry and header strip wiring.
+- `libs/widget-frame/src/index.ts` - public API entry point for `WidgetFrame`, `WidgetContent`, `WidgetContentHeader`, `WidgetContentFooter`, `WidgetHeaderSlotService`, `WidgetHeaderSlotKey`, `widgetHeaderSlotKey`, and `WidgetPreviewShell`.
 - `libs/widget-frame/docs/widget-frame.md` - component API, layout, host integration, and styling docs.
 - `tsconfig.base.json` - defines the `@widget-frame/widget-frame` path alias to `libs/widget-frame/src/index.ts`.
 - `tools/module-federation/shared.ts` - shares `@widget-frame/widget-frame` across the host and widget remotes.
@@ -121,6 +122,22 @@ Key paths:
 - `tsconfig.base.json` - defines the `@widget-kit/chat` path alias to `libs/widget-kit/chat/src/index.ts`.
 
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/chat`.
+
+## widget-kit-saved-views
+
+`widget-kit-saved-views` is the shared saved-view library in `libs/widget-kit/saved-views`, packaged as `@widget-kit/saved-views`.
+It provides the `WkSavedViews` selector, compact action buttons, create/delete/dirty-switch dialogs, copy and limit inputs, test ID prefixing, and pure saved-view normalization, validation, and default-name helpers.
+The library is registered in `createSharedConfig()` and depends on the design system component packages.
+See [saved-views.md](../../libs/widget-kit/saved-views/docs/saved-views.md).
+
+Key paths:
+
+- `libs/widget-kit/saved-views/src/lib/saved-views/wk-saved-views.{ts,html,scss}` - shared saved-view component.
+- `libs/widget-kit/saved-views/src/lib/saved-views/saved-views.models.ts` - saved-view models, copy and limit defaults, and validation helpers.
+- `libs/widget-kit/saved-views/docs/` - saved views docs index and component conventions.
+- `tsconfig.base.json` - defines the `@widget-kit/saved-views` path alias to `libs/widget-kit/saved-views/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/saved-views`.
 
 ## testing-utils
 

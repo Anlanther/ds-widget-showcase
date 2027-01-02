@@ -1,3 +1,5 @@
+export * from "./lib/auto-grid/auto-grid";
+export * from "./lib/auto-grid/auto-grid-item";
 export * from "./lib/divider/divider";
 export * from "./lib/inline/inline";
 export * from "./lib/stack/stack";

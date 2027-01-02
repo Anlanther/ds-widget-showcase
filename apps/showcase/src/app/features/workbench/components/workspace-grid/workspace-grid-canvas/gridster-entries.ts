@@ -1,4 +1,5 @@
 import type { GridsterItemConfig } from "angular-gridster2";
+import type { WidgetFeatureAccess } from "@shared-state/shared-state";
 import { WIDGET_GRID_COLLAPSED_ROWS } from "../../../constants/widget-grid.constants";
 import type { WorkspaceWidget } from "../../../models/workbench.model";
 import type { WorkspaceWidgetView } from "../workspace-grid.model";
@@ -10,6 +11,7 @@ export interface GridsterWidgetEntry {
     readonly readOnly: boolean;
     readonly lockReason?: string;
     readonly readOnlyReason?: string;
+    readonly features: Readonly<Record<string, WidgetFeatureAccess>>;
     readonly collapsed: boolean;
 }
 
@@ -30,6 +32,7 @@ export function buildGridsterEntries(
             readOnly,
             lockReason,
             readOnlyReason,
+            features,
             collapsed,
         }) => {
             const uuid = widget.metadata.uuid;
@@ -74,6 +77,7 @@ export function buildGridsterEntries(
                     readOnly,
                     lockReason,
                     readOnlyReason,
+                    features,
                     collapsed,
                 };
             }
@@ -84,6 +88,7 @@ export function buildGridsterEntries(
                 readOnly,
                 lockReason,
                 readOnlyReason,
+                features,
                 collapsed,
             };
         },

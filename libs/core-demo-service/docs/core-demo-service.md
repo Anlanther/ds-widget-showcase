@@ -5,7 +5,7 @@ The service imports and optionally injects `HttpClient` from `@angular/common/ht
 Its methods return cold RxJS `Observable`s that emit local fixture data after a random 1 to 3 second delay until backend endpoints are wired.
 The library is owned by the `showcase-examples` project under `core` and carries `project:showcase-examples` and `domain:core` ownership tags.
 It is the canonical template for future mock services: expose narrow typed contracts, cold Observables, optional HttpClient injection, deterministic reset and failure simulation, and singleton registration through Module Federation.
-The `grid-demo` and `chart-demo` widgets consume it as demo data through a shared singleton.
+The `grid-demo` and `chart-demo` widgets consume it as demo data through a shared singleton, and `core-filter` loads its country and industry options from it.
 The grid demo also uses finance positions, employees, inventory albums, and generated performance rows.
 
 ## Public API
@@ -23,6 +23,8 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `OrderFilter` - text, number, or date filter with operator and value or range.
 - `OrderPageQuery` - page index, page size, optional sorts, and optional filters.
 - `OrderQueryOptions` - `simulateFailure` option for mock load and server query failures.
+- `FilterOption` - filter option `value` and `label` pair.
+- `FilterOptionQueryOptions` - `simulateFailure` option for filter option queries.
 - `OrderPage` - `rows` and filtered `total`.
 - `OrderUpdate` and `SaveOrdersOptions` - update fields and the `simulateFailure` option.
 - `OrderActivityWeekday`, `OrderActivitySession`, and `OrderActivityCell` - weekday and session keys with an order count for the chart demo heatmap.
@@ -34,6 +36,7 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `InventoryAlbum`, `InventoryVariant`, and `InventoryStatus` - album, stock, pricing, and nested variant details.
 - `PerformanceRow`, `PerformanceGame`, `PerformanceQuery`, `PerformanceExtraColumn`, `PerformanceExtraDataType`, `PERFORMANCE_MONTHS`, `PERFORMANCE_DEFAULT_COLUMN_COUNT`, and `PERFORMANCE_EXTRA_COLUMNS` - generated performance dataset models and column metadata.
 - `createMockFinancePositions()`, `createMockEmployees()`, `createMockInventoryAlbums()`, and `createMockPerformanceRows(query)` - fixture factories for Storybook mocks and tests without mock latency.
+- `createMockCountryOptions()` and `createMockIndustryOptions()` - return fresh copies of the country and industry filter options for Storybook story fixtures and test setup without awaiting the mock latency.
 
 `CoreDemoService` (`@Service()` singleton):
 
@@ -42,6 +45,8 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `listOrders(query?, options?)` - returns an Observable that emits orders matching the query after the mock delay, or errors without reading state when `options.simulateFailure` is true.
 - `getOrder(orderId)` - returns an Observable that emits a matching order or `undefined`.
 - `searchOrders(term)` - returns an Observable that emits orders matching the reference, instrument, owner, or account text.
+- `listCountries(options?)` - returns an Observable that emits the country filter options after the mock delay, or errors without reading fixtures when `options.simulateFailure` is true.
+- `listIndustries(options?)` - returns an Observable that emits the industry filter options after the mock delay, or errors without reading fixtures when `options.simulateFailure` is true.
 - `updateOrderStatus(orderId, update)` - updates the in-memory order and emits the updated order, erroring when the order does not exist.
 - `cancelOrder(orderId)` - updates the order status to `"cancelled"` and emits the updated order.
 - `listOrdersPage(query, options?)` - filters and sorts the full in-memory order set, then slices the requested page and returns `{ rows, total }` after the mock delay, or errors without reading state when `options.simulateFailure` is true.
@@ -54,6 +59,8 @@ Models exported from `@core-demo-service/core-demo-service`:
 - `resetDemoData()` - restores the in-memory order, finance, employee, and inventory state to the mock fixtures.
 
 `listOrders()` and `listOrdersPage()` reject with `Core demo service rejected the query.` when query failure simulation is enabled, so widgets can demonstrate load and server query error banners with retry.
+`listCountries()` and `listIndustries()` reject with `Core demo service rejected the filter options query.` when option failure simulation is enabled, so filter widgets can demonstrate per-filter option loading errors with retry.
+Filter option fixtures are immutable and copied on every emission, so `resetDemoData()` only restores the order fixtures.
 The Grid Demo widget exposes a Simulate query failure toggle that forwards this option.
 `listOrdersPage()` applies filters and sorting before pagination so server-paged grids receive the correct total and rows for filtered or sorted full-dataset queries.
 Text filters are case-insensitive and support contains, notContains, equals, notEqual, startsWith, endsWith, blank, and notBlank.

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { capabilitiesForRole, MOCK_PERSONAS } from "../oauth/mock-identity.mjs";
-import { buildEffectiveAccess } from "./evaluation.mjs";
+import {
+    buildEffectiveAccess,
+    resolveWidgetFeatureAccess,
+} from "./evaluation.mjs";
 import { validateAccessPolicyInput } from "./model.mjs";
 import {
     createSeedAccessPolicyState,
@@ -22,10 +25,10 @@ function policyFor(input) {
     return policy;
 }
 
-test("mock identities start with one full-access admin persona", () => {
+test("mock identities include admin and tester personas", () => {
     assert.deepEqual(
         MOCK_PERSONAS.map((persona) => persona.id),
-        ["admin"],
+        ["admin", "tester"],
     );
     const admin = MOCK_PERSONAS[0];
     assert.equal(admin.role, "workspace-admin");
@@ -37,6 +40,18 @@ test("mock identities start with one full-access admin persona", () => {
         manageApps: true,
         manageAccess: true,
         switchAppChannel: true,
+    });
+    const tester = MOCK_PERSONAS.find((persona) => persona.id === "tester");
+    assert.ok(tester);
+    assert.equal(tester.role, "tester");
+    assert.deepEqual(tester.groups, ["showcase-testers"]);
+    assert.deepEqual(tester.teams, ["team-core"]);
+    assert.deepEqual(capabilitiesForRole(tester.role), {
+        manageWidgets: false,
+        manageWorkspaces: false,
+        manageApps: false,
+        manageAccess: false,
+        switchAppChannel: false,
     });
     assert.deepEqual(capabilitiesForRole("unknown-role"), {
         manageWidgets: false,
@@ -55,6 +70,8 @@ test("seeded policy state starts empty so the admin persona has full access", ()
         workspaces: {},
         widgets: {},
         globalWidgets: {},
+        widgetFeatures: {},
+        globalWidgetFeatures: {},
     });
 });
 
@@ -137,6 +154,90 @@ test("normalizes policy state and drops invalid policies", () => {
     assert.equal(normalized.state.revision, 3);
     assert.equal(normalized.state.policies.length, 1);
     assert.equal(normalized.state.policies[0].id, "app:app");
+});
+
+test("validates widget feature policies and evaluates action allowlists", () => {
+    const policy = policyFor({
+        resource: {
+            kind: "widget",
+            widgetType: "core-filter",
+            appId: "core-dashboard",
+            workspaceKey: "typical-dashboard",
+        },
+        features: {
+            saveStates: {
+                enabled: true,
+                actions: {
+                    create: { roles: ["workspace-admin"] },
+                    read: {},
+                    delete: { roles: ["workspace-admin"] },
+                },
+            },
+        },
+    });
+    assert.deepEqual(policy.features.saveStates, {
+        enabled: true,
+        actions: {
+            create: { roles: ["workspace-admin"] },
+            read: {},
+            delete: { roles: ["workspace-admin"] },
+        },
+    });
+    const testerAccess = buildEffectiveAccess(
+        { role: "tester", groups: ["showcase-testers"] },
+        { policies: [policy] },
+    );
+    assert.equal(
+        testerAccess.widgetFeatures["app:core-dashboard:typical-dashboard"][
+            "core-filter"
+        ]["saveStates"].read,
+        true,
+    );
+    assert.equal(
+        testerAccess.widgetFeatures["app:core-dashboard:typical-dashboard"][
+            "core-filter"
+        ]["saveStates"].create,
+        false,
+    );
+    assert.equal(
+        resolveWidgetFeatureAccess(testerAccess, {
+            appId: "core-dashboard",
+            workspaceId: "app:core-dashboard:typical-dashboard",
+            widgetType: "core-filter",
+            featureKey: "saveStates",
+        }).update,
+        true,
+    );
+    assert.equal(
+        resolveWidgetFeatureAccess(testerAccess, {
+            appId: "core-dashboard",
+            workspaceId: "app:core-dashboard:typical-dashboard",
+            widgetType: "core-filter",
+            featureKey: "saveStates",
+        }).delete,
+        false,
+    );
+    assert.equal(
+        validateAccessPolicyInput({
+            resource: { kind: "app", appId: "core-dashboard" },
+            features: { saveStates: {} },
+        }).policy,
+        undefined,
+    );
+    assert.equal(
+        validateAccessPolicyInput({
+            resource: {
+                kind: "widget",
+                widgetType: "core-filter",
+                appId: "core-dashboard",
+                workspaceKey: "typical-dashboard",
+            },
+            features: {
+                saveStates: { actions: { approve: {} } },
+            },
+        }).policy,
+        undefined,
+    );
 });
 
 test("prunes policies for deleted apps and workspaces but keeps global widget rules", () => {

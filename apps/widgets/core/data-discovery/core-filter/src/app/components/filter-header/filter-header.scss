@@ -1,0 +1,23 @@
+:host {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.cfilter-header {
+    width: 100%;
+}
+
+.cfilter-header__snapshots {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.cfilter-header__add {
+    flex: 1 1 9rem;
+    min-width: 0;
+}
+
+.cfilter-header__layout {
+    flex: none;
+}

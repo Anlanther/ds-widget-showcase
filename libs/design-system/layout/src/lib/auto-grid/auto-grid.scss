@@ -1,0 +1,14 @@
+:host {
+    display: block;
+    font-family: var(--ds-font-family);
+}
+
+.ds-auto-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: var(--ds-auto-grid-align, flex-start);
+    gap: var(--ds-auto-grid-gap, var(--ds-space-3));
+    min-width: 0;
+    container-type: inline-size;
+    container-name: ds-auto-grid;
+}

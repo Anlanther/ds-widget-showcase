@@ -7,9 +7,9 @@ See [design-system-components.md](../../ui/docs/design-system-components.md) for
 
 `src/index.ts` re-exports:
 
-- Components: `DsStack`, `DsInline`, `DsDivider`, `DsToolbar`, `DsGridList`, `DsGridTile`, `DsSidenav`, `DsSidenavContainer`
+- Components: `DsStack`, `DsInline`, `DsDivider`, `DsToolbar`, `DsGridList`, `DsGridTile`, `DsAutoGrid`, `DsAutoGridItem`, `DsSidenav`, `DsSidenavContainer`
 - Attribute directives: `DsToolbarStart`, `DsToolbarCenter`, `DsToolbarEnd`
-- Types: `DsStackAlign`, `DsSpaceStep`, `DsInlineAlign`, `DsInlineJustify`, `DsDividerOrientation`, `DsDividerInset`, `DsToolbarVariant`, `DsGridGutter`, `DsSidenavMode`, `DsSidenavPosition`
+- Types: `DsStackAlign`, `DsSpaceStep`, `DsInlineAlign`, `DsInlineJustify`, `DsDividerOrientation`, `DsDividerInset`, `DsToolbarVariant`, `DsGridGutter`, `DsAutoGridAlign`, `DsSidenavMode`, `DsSidenavPosition`
 
 ```ts
 import {
@@ -21,6 +21,8 @@ import {
     DsToolbarEnd,
     DsGridList,
     DsGridTile,
+    DsAutoGrid,
+    DsAutoGridItem,
     DsSidenav,
     DsSidenavContainer,
 } from "@design-system/layout";
@@ -30,6 +32,7 @@ import {
 
 - `ds-toolbar` wraps its start, center, and end areas below `md` so actions remain reachable instead of overflowing.
 - `ds-grid-list` uses `min(100%, <minColWidth>)` for `auto` tracks, so tiles shrink to the container width on narrow screens.
+- `ds-auto-grid` is a named `ds-auto-grid` size container; `ds-auto-grid-item` clamps to `min(100%, minWidth)` and stacks full width below the shared `sm` container width when `stack` is true.
 - `ds-sidenav-container` in `over` mode uses a token-width aside and a full-area backdrop button, which suit compact drawer navigation.
 - Styling relies on shared breakpoints and touch helpers rather than viewport-specific overrides.
 
@@ -138,6 +141,43 @@ The inner container has `role="list"` and projects default content.
 Numeric `cols` values are coerced to integers and clamped to a minimum of `1`, producing `repeat(n, minmax(0, 1fr))`.
 `cols="auto"` produces `repeat(auto-fill, minmax(min(100%, <minColWidth>), 1fr))`.
 Gutter tokens map to `0px` for `none`, `--ds-space-2` for `sm`, `--ds-space-3` for `md`, and `--ds-space-5` for `lg`.
+
+### `ds-auto-grid`
+
+Wrapping row that projects `ds-auto-grid-item` children with per-item sizing and a named container query.
+
+Exported supporting type: `DsAutoGridAlign = 'start' | 'center' | 'end' | 'stretch'`.
+
+#### When to use
+
+- Use when items need different minimum and maximum widths inside one wrapping row.
+- Use when sizing should respond to the widget or panel container rather than the viewport.
+
+| Kind  | Name        | Type                                   | Notes                                                                |
+| ----- | ----------- | -------------------------------------- | -------------------------------------------------------------------- |
+| Input | `gap`       | `1 \| 2 \| 3 \| 4 \| 5 \| 6 \| 7 \| 8` | Default `3`; maps to `--ds-space-*`.                                 |
+| Input | `align`     | `DsAutoGridAlign`                      | Default `start`.                                                     |
+| Input | `size`      | `DsSize \| undefined`                  | Inherits surrounding density when omitted; sets `data-ds-density`.   |
+| Input | `ariaLabel` | `string \| undefined`                  | Default `undefined`; sets `aria-label` on the inner group container. |
+
+The inner container has `role="group"` and is a named `ds-auto-grid` inline-size container.
+
+### `ds-auto-grid-item`
+
+Item for `ds-auto-grid` with per-item min and max width sizing.
+
+#### When to use
+
+- Use as a direct child of `ds-auto-grid` for items that need their own width bounds.
+
+| Kind  | Name       | Type                  | Notes                                                                                               |
+| ----- | ---------- | --------------------- | --------------------------------------------------------------------------------------------------- |
+| Input | `minWidth` | `string`              | Default `calc(var(--ds-size-base) * 12)`; any CSS length or token expression.                       |
+| Input | `maxWidth` | `string \| undefined` | Default `undefined`; caps the item width when set.                                                  |
+| Input | `grow`     | `number`              | Default `1`; relative grow factor when row space remains.                                           |
+| Input | `stack`    | `boolean`             | Default `true`; below the shared `sm` container width the item stacks full width and drops its max. |
+
+The item sets its own flex basis, `min(100%, minWidth)` minimum, and max width through CSS custom properties.
 
 ### `ds-grid-tile`
 

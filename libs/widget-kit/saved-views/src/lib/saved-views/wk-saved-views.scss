@@ -1,0 +1,28 @@
+@use "index" as ds;
+
+:host {
+    display: block;
+}
+
+.wk-saved-views {
+    width: 100%;
+}
+
+.wk-saved-views__select {
+    flex: 1 1 10rem;
+    min-width: 0;
+}
+
+.wk-saved-views__dirty {
+    @include ds.muted-text(xs);
+    margin-right: auto;
+}
+
+.wk-saved-views__hint {
+    @include ds.muted-text(xs);
+}
+
+.wk-saved-views__dialog-actions {
+    display: flex;
+    gap: var(--ds-space-2);
+}

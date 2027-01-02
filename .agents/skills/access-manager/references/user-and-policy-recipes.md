@@ -12,9 +12,10 @@ Follow `app-creator` for the app permission matrix and `access-manager` for impl
 4. Add or extend the persona, groups and teams in `tools/local-backend/auth/oauth/mock-identity.mjs`.
 5. Add or extend role capabilities and showcase `USER_ROLES` and `USER_ROLE_LABELS` when a new role is needed.
 6. Add access policy entries targeting the app, workspaces and widgets:
-   - use `visibleTo` to omit whole apps or workspaces for users outside the audience
-   - use `rules` with `readOnly`, `locked` or `hidden` for targeted restrictions
-   - include reasons for hidden or locked outcomes
+    - use `visibleTo` to omit whole apps or workspaces for users outside the audience
+    - use `rules` with `readOnly`, `locked` or `hidden` for targeted restrictions
+    - use widget policy `features` with `enabled` and CRUD action allowlists for widget feature permissions, remembering that omitted entries allow all and `read` gates write actions
+    - include reasons for hidden or locked outcomes
 7. Update the app document permission matrix.
 8. Add or update tests for allowed, hidden, readOnly and locked outcomes and session claims.
 9. Reset local backend state and verify each persona.

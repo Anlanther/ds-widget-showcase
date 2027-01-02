@@ -20,7 +20,8 @@ Inputs are Angular signal inputs and outputs are signal outputs; defaults are st
 | Input  | `variant`      | `default \| outlined \| elevated \| filled` | Default `default`.                                                                                                      |
 | Input  | `padding`      | `none \| sm \| md \| lg`                    | Default `md`; maps to density spacing tokens.                                                                           |
 | Input  | `sizing`       | `content \| fill`                           | Default `content`; `fill` stretches the card to its container height and pins the footer.                               |
-| Input  | `heading`      | `string`                                    | Renders an `h2` heading.                                                                                                |
+| Input  | `heading`      | `string`                                    | Visible heading text.                                                                                                   |
+| Input  | `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6`                | Default `2`; selects the heading element level through `ds-header`.                                                     |
 | Input  | `subheading`   | `string`                                    | Secondary header text.                                                                                                  |
 | Input  | `icon`         | `string`                                    | Header icon name.                                                                                                       |
 | Input  | `iconTone`     | `DsBadgeVariant`                            | Default `primary`.                                                                                                      |

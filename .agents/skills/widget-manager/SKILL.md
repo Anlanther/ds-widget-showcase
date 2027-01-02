@@ -66,6 +66,7 @@ Use `configuration/docs/widget-onboarding.md` for the complete onboarding sequen
 
 Open `references/component-and-token-conventions.md` for the content-only `host` input contract, `app-widget-content` layout, primitives, accessibility and token requirements.
 Widgets declare the single `host` input, derive `appId`, `widgetId` and `workspaceId` signals with `widgetHostIdentity(this.host)`, and render content only; the host owns `app-widget-frame` across workspace, dialog, and preview variants.
+Widgets consume optional `host().features` access for admin-controlled features and declare those features in metadata; previews and hosts that omit `features` use default all-allowed access.
 Use `injectInterop()` and the `@interop/interop` message catalog for typed pub/sub instead of importing peer widgets or using DOM events.
 Open another widget only through `HostCommandType.WidgetDialogOpen` from `HostCommandService`, targeting its stable `widgetType`; read optional context from `host().dialog?.context` and never import or render a peer widget directly; see `references/widget-dialogs.md`.
 Keep all date and time logic in `DateService` from `@date-service/date-service`; format templates with `dsDate` from `@design-system/pipes` or template-only Angular `DatePipe`, and never use native Date APIs or direct Luxon in widget code.
