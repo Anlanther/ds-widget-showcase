@@ -33,7 +33,8 @@ The layout uses design-system spacing and tokens only and follows the compact st
 ## Features
 
 - Streaming chat with conversation history, active conversation selection, and welcome starters.
-- Assistant replies stream through `ChatService` with reasoning, tool calls, markdown, citations, and error states.
+- Assistant replies stream through `ChatService` with thinking, tool calls, markdown, citations, and error states.
+- Assistant thinking renders through `wk-message-thinking`; it stays expanded while reasoning streams and auto-collapses when streaming completes.
 - Stop keeps the partial reply and marks it interrupted; regenerate and retry reuse the preceding prompt.
 - Message feedback toggles between up, down, and unset per message.
 - Composer supports Enter to send, Shift+Enter newline, auto-grow, attachments, image previews, and stop while streaming.
@@ -58,7 +59,8 @@ The layout uses design-system spacing and tokens only and follows the compact st
 | `applyChatStreamEvent`                                                                | `src/app/utils/core-chat-message.utils.ts`                               | Pure helpers creating messages and reducing stream events.                                                 |
 | `core-chat-conversation.utils`                                                        | `src/app/utils/core-chat-conversation.utils.ts`                          | Pure helpers trimming titles and building sidebar summaries.                                               |
 | `WkConversationList`                                                                  | `libs/widget-kit/chat/src/lib/conversation-list/wk-conversation-list.ts` | Shared conversation sidebar.                                                                               |
-| `WkMessageList`                                                                       | `libs/widget-kit/chat/src/lib/message-list/wk-message-list.ts`           | Shared thread list composing bubbles, actions, markdown, and sources.                                      |
+| `WkMessageList`                                                                       | `libs/widget-kit/chat/src/lib/message-list/wk-message-list.ts`           | Shared thread list composing bubbles, actions, thinking, markdown, and sources.                            |
+| `WkMessageThinking`                                                                   | `libs/widget-kit/chat/src/lib/message-thinking/wk-message-thinking.ts`   | Shared collapsible assistant thinking disclosure.                                                          |
 | `WkMessageActions`, `WkSourceList`, `WkMarkdown`, `WkDateDivider`, `WkScrollToBottom` | `libs/widget-kit/chat/src/lib`                                           | Internal chat components rendered by `WkMessageList`.                                                      |
 | `WkAttachmentList`                                                                    | `libs/widget-kit/chat/src/lib/attachment-list/wk-attachment-list.ts`     | Shared attachment list for draft and message attachments.                                                  |
 
@@ -77,4 +79,4 @@ Run `npx nx run design-system:storybook` and see [storybook.md](../../../../../.
 
 - `core-chat-root`, `core-chat`, `core-chat-history`, `core-chat-conversations`, `core-chat-messages`, `core-chat-welcome`, `core-chat-composer`, `core-chat-composer-input`, `core-chat-draft-attachments`, `core-chat-file-input`.
 - `core-chat-conversation-<id>` on conversation items.
-- `wkchat-message-<id>`, `wkchat-actions-<id>`, `wkchat-source-<id>`, and `wkchat-scroll-bottom` inside the shared chat message list.
+- `wkchat-message-<id>`, `wkchat-actions-<id>`, `wkchat-thinking-<message-id>`, `wkchat-source-<id>`, and `wkchat-scroll-bottom` inside the shared chat message list.

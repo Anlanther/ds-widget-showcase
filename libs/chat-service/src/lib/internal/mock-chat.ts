@@ -49,7 +49,7 @@ function defaultReply(prompt: string, attachmentCount: number): string {
     return `${attachmentLine}Here is a mock streaming reply for **${trimmed}**:
 
 - Responses stream token by token through \`ChatService.streamReply\`.
-- Try a prompt containing \`code\`, \`tools\`, \`source\`, or \`error\` to exercise the other states.
+- Try a prompt containing \`code\`, \`tool\`, \`source\`, or \`error\` to exercise the other states.
 - Stop a reply at any time to keep the partial message with an interrupted marker.
 
 Ask a follow-up when you are ready.`;
@@ -84,7 +84,7 @@ function buildEvents(request: ChatRequest): readonly ChatStreamEvent[] {
         return events;
     }
 
-    if (lower.includes("tools")) {
+    if (lower.includes("tool")) {
         return [
             ...reasoningDeltas(
                 "I will inspect the workspace data first, then summarize the result.",

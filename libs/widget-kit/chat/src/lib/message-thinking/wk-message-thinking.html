@@ -1,0 +1,12 @@
+@if (hasThinking()) {
+<ds-expansion-panel
+    [title]="label()"
+    icon="sparkles"
+    variant="flat"
+    size="sm"
+    [expanded]="expanded()"
+    (expandedChange)="onExpandedChange($event)"
+>
+    <wk-markdown [content]="thinking()" [streaming]="streaming()" />
+</ds-expansion-panel>
+}

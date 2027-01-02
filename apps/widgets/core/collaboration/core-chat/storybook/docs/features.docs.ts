@@ -1,6 +1,6 @@
 export const FEATURES: readonly string[] = [
     "Streaming chat with conversation history, active conversation selection, and welcome starters.",
-    "Assistant replies stream through ChatService with reasoning, tool calls, markdown, citations, and error states.",
+    "Assistant replies stream through ChatService with thinking, tool calls, markdown, citations, and error states.",
     "Stop keeps the partial reply and marks it interrupted; regenerate and retry reuse the preceding prompt.",
     "Message feedback toggles between up, down, and unset per message.",
     "Composer supports Enter to send, Shift+Enter newline, auto-grow, attachments, image previews, and stop while streaming.",

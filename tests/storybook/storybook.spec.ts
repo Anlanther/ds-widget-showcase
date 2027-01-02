@@ -29,6 +29,7 @@ const CORE_DOC_VIEWER_PDF_STORY_ID =
 
 const WIDGET_KIT_STORY_TITLES = [
     "Widget Kit/Chat/Message List",
+    "Widget Kit/Chat/Message Thinking",
     "Widget Kit/Chat/Date Divider",
     "Widget Kit/Chart/Chart",
     "Widget Kit/Grid/Status Cell",

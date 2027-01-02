@@ -18,7 +18,7 @@ const meta: Meta<WkMessageList> = {
     parameters: {
         docs: {
             description: {
-                component: `\`wk-message-list\` from \`@widget-kit/chat\` renders the scrollable chat log with date dividers, message bubbles, reasoning and tool disclosures, attachments, sources, actions, and status states.
+                component: `\`wk-message-list\` from \`@widget-kit/chat\` renders the scrollable chat log with date dividers, message bubbles, thinking and tool disclosures, attachments, sources, actions, and status states.
 
 ### When to use
 
@@ -33,7 +33,7 @@ const meta: Meta<WkMessageList> = {
 ### How to use
 
 - Pass \`messages\` and listen to \`feedbackSelected\`, \`regenerateRequested\`, \`retryRequested\`, \`attachmentPreviewed\`, and \`sourceActivated\`.
-- Set labels such as \`assistantName\`, \`userName\`, \`logLabel\`, \`typingLabel\`, \`retryLabel\`, \`openSourceLabel\`, and \`emptyLabel\` as needed.
+- Set labels such as \`assistantName\`, \`userName\`, \`logLabel\`, \`typingLabel\`, \`thinkingLabel\`, \`retryLabel\`, \`openSourceLabel\`, and \`emptyLabel\` as needed.
 - Give the host a constrained height so internal scrolling and the scroll-to-latest control behave as expected.
 
 ### Related
@@ -210,6 +210,29 @@ export const ReasoningAndToolCalls: Story = {
                         result: "Three matching records.",
                     },
                 ],
+            },
+        ],
+    },
+};
+
+export const StreamingThinking: Story = {
+    args: {
+        messages: [
+            {
+                id: "msg-1",
+                role: "user",
+                content: "Look up the latest orders.",
+                createdAt: "2026-12-22T10:15:00.000Z",
+                status: "complete",
+            },
+            {
+                id: "msg-2",
+                role: "assistant",
+                content: "",
+                createdAt: "2026-12-22T10:15:02.000Z",
+                status: "streaming",
+                reasoning:
+                    "Checking the workspace records before summarizing the active widgets.",
             },
         ],
     },

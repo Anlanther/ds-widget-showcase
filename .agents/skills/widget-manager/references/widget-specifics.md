@@ -81,6 +81,13 @@ See `libs/widget-kit/instrument/docs/index.md`.
 - The seeded `core-dashboard` `typical-dashboard` workspace places `chart-demo` beside `core-filter` and `grid-demo`.
 - Storybook files live under `apps/widgets/core/data-display/core-grid/storybook/`; `core-grid.stories.ts` exposes global autodocs, the resizable widget frame story with pixel size and `cols`/`rows` controls, the window frame story, compact, collapsed, manageable, and mobile viewport stories, the required loading, mock data, and error stories, `mocks/` supplies concept-split story args, spies, fixtures, providers, and play helpers, `docs/` supplies the section-split widget documentation, and `core-grid.docs.ts` supplies the component inventories.
 
+### Core Chat
+
+- Chat widget at `apps/widgets/core/collaboration/core-chat` with widget type `core-chat`, Nx project `widgets-core-chat`, container `widgets_core_chat`, and port `4207`.
+- Assistant reasoning streams through `reasoning-delta` events into `WkChatMessage.reasoning` and renders through shared `WkMessageThinking` from `@widget-kit/chat`; the thinking disclosure stays expanded while the message is streaming and auto-collapses when streaming completes.
+- Widget-local Playwright coverage lives in `apps/widgets/core/collaboration/core-chat/tests/core-chat.spec.ts` with readiness and locator helpers in `tests/core-chat.helpers.ts`; it runs with `npx nx run widgets-core-chat:e2e`.
+- Storybook files live under `apps/widgets/core/collaboration/core-chat/storybook/`; `core-chat.stories.ts` exposes the widget through `WidgetStoryHost`, and `core-chat.docs.ts` supplies the design system and custom component inventories.
+
 ### Chart Demo
 
 - Highcharts chart widget at `apps/widgets/core/data-display/chart-demo` with widget type `chart-demo`, Nx project `widgets-chart-demo`, container `widgets_chart_demo`, and display name `Chart Demo` on port `4208`.
