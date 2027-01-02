@@ -1,0 +1,15 @@
+{
+    "name": "@widget-kit/wizard",
+    "version": "0.0.1",
+    "description": "Domain-agnostic stepper dialog shell and flow controller for showcase widgets: lazy step content, validation gating, dialog footer actions, and accessible navigation.",
+    "peerDependencies": {
+        "@angular/common": "^22.0.0",
+        "@angular/core": "^22.0.0",
+        "@design-system/layout": "0.0.1",
+        "@design-system/navigation": "0.0.1",
+        "@design-system/overlays": "0.0.1",
+        "@design-system/tokens": "0.0.1",
+        "@design-system/ui": "0.0.1"
+    },
+    "sideEffects": false
+}

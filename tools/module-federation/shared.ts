@@ -80,6 +80,7 @@ export function createSharedConfig(extra: SharedConfig = {}): SharedConfig {
         "@widget-kit/chat": workspaceLibrary,
         "@widget-kit/chart": workspaceLibrary,
         "@widget-kit/saved-views": workspaceLibrary,
+        "@widget-kit/wizard": workspaceLibrary,
 
         "ag-grid-angular": {
             singleton: true,

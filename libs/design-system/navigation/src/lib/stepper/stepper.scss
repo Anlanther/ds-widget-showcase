@@ -101,6 +101,16 @@
     color: var(--ds-color-primary);
 }
 
+.ds-stepper__item[data-invalid="true"] .ds-stepper__indicator {
+    border-color: var(--ds-color-danger-border);
+    background: var(--ds-color-danger-subtle);
+    color: var(--ds-color-danger);
+}
+
+.ds-stepper__item[data-invalid="true"] .ds-stepper__label {
+    color: var(--ds-color-danger);
+}
+
 .ds-stepper__labels {
     display: flex;
     flex-direction: column;

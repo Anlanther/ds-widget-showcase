@@ -1,0 +1,25 @@
+{
+    "name": "widget-kit-wizard",
+    "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+    "sourceRoot": "libs/widget-kit/wizard/src",
+    "prefix": "wk",
+    "projectType": "library",
+    "tags": ["scope:widgets", "type:widget-lib"],
+    "targets": {
+        "build": {
+            "executor": "@nx/angular:package",
+            "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
+            "options": {
+                "project": "libs/widget-kit/wizard/ng-package.json",
+                "tsConfig": "libs/widget-kit/wizard/tsconfig.lib.json"
+            },
+            "configurations": {
+                "production": {
+                    "tsConfig": "libs/widget-kit/wizard/tsconfig.lib.prod.json"
+                },
+                "development": {}
+            }
+        }
+    }
+}

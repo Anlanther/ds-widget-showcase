@@ -6,6 +6,12 @@ import type { Order } from "@core-demo-service/core-demo-service";
 export const GRID_DEMO_EDITABLE_GRID_ID = "orders-editable";
 export const GRID_DEMO_SERVER_GRID_ID = "orders-server";
 
+export const GRID_DEMO_STEP_DIALOG_ACTION_IDS = {
+    quickEdit: "order-quick-edit",
+    configure: "order-configure",
+    route: "order-route",
+} as const;
+
 export const GRID_DEMO_ORDER_STATUS_VALUES: readonly OrderStatus[] = [
     "open",
     "partiallyFilled",
@@ -179,8 +185,61 @@ export const GRID_DEMO_ORDER_COLUMN_SPECS: readonly GridColumnSpec<Order>[] = [
     },
 ];
 
+const GRID_DEMO_DIALOG_ACTION_COLUMNS: readonly GridColumnSpec<Order>[] = [
+    {
+        id: "quickEdit",
+        header: "Quick edit",
+        kinds: "actions",
+        width: 120,
+        minWidth: 120,
+        action: {
+            id: GRID_DEMO_STEP_DIALOG_ACTION_IDS.quickEdit,
+            label: "Edit",
+        },
+    },
+    {
+        id: "configure",
+        header: "Configure",
+        kinds: "actions",
+        width: 125,
+        minWidth: 125,
+        action: {
+            id: GRID_DEMO_STEP_DIALOG_ACTION_IDS.configure,
+            label: "Configure",
+        },
+    },
+    {
+        id: "route",
+        header: "Route",
+        kinds: "actions",
+        width: 110,
+        minWidth: 110,
+        action: {
+            id: GRID_DEMO_STEP_DIALOG_ACTION_IDS.route,
+            label: "Route",
+        },
+    },
+];
+
+export const GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS: readonly GridColumnSpec<Order>[] =
+    [
+        ...GRID_DEMO_ORDER_COLUMN_SPECS.filter((spec) => spec.id !== "actions"),
+        ...GRID_DEMO_DIALOG_ACTION_COLUMNS,
+        ...GRID_DEMO_ORDER_COLUMN_SPECS.filter((spec) => spec.id === "actions"),
+    ];
+
 export const GRID_DEMO_COLUMN_IDS: ReadonlySet<string> = new Set(
-    GRID_DEMO_ORDER_COLUMN_SPECS.map((spec) => spec.id),
+    GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS.map((spec) => spec.id),
+);
+
+export const GRID_DEMO_ACTION_COLUMN_IDS: ReadonlySet<string> = new Set(
+    GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS.filter(
+        (spec) =>
+            spec.kinds === "actions" ||
+            (Array.isArray(spec.kinds) && spec.kinds.includes("actions")) ||
+            spec.action !== undefined ||
+            spec.actions !== undefined,
+    ).map((spec) => spec.id),
 );
 
 export const GRID_DEMO_BULK_COLUMN_OPTIONS = [

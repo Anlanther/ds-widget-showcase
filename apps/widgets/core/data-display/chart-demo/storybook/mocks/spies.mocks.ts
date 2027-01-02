@@ -13,3 +13,9 @@ export const chartDemoActivityRequest = fn().mockName(
 export const chartDemoQuotesRequest = fn().mockName(
     "chart-demo.instruments.listQuotes",
 );
+export const chartDemoReportRecipientsRequest = fn().mockName(
+    "chart-demo.orders.listChartReportRecipients",
+);
+export const chartDemoReportSaveRequest = fn().mockName(
+    "chart-demo.orders.saveChartReport",
+);

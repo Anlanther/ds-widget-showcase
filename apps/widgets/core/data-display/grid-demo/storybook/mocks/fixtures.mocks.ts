@@ -27,6 +27,8 @@ export function applyOrderUpdates(
         }
         return {
             ...order,
+            ...(update.side !== undefined ? { side: update.side } : {}),
+            ...(update.type !== undefined ? { type: update.type } : {}),
             ...(update.status !== undefined ? { status: update.status } : {}),
             ...(update.quantity !== undefined
                 ? { quantity: update.quantity }

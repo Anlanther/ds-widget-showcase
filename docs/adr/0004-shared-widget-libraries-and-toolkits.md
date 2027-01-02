@@ -44,6 +44,15 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 - Put shared domain data and API access in `libs/<domain>-service` following the mock service pattern, and have `@widget-kit/<domain>` components inject domain services rather than calling `HttpClient`; shared components may own identical loading, error, and retry via `rxResource`, while presentational components use inputs and outputs.
 - Register every new widget-kit and shared service library in `createSharedConfig()` and follow [ADR 0001](./0001-architecture-decisions-dependency-boundaries-and-dates.md) for tags and dependency direction.
 
+### Stepper dialog wizard toolkit
+
+- Add `@widget-kit/wizard` under `libs/widget-kit/wizard` exporting `WkStepperDialog` (`wk-stepper-dialog`), `WkStepperFlow`, the `wkStepContent` template directive, and `WkStepDefinition` types.
+- Consumers are `grid-demo` and `chart-demo`, so the package satisfies the two-consumer shared-library rule while staying domain-agnostic and presenting no domain models or service calls.
+- The wizard composes `ds-dialog`, `ds-stepper`, `ds-step`, and design-system layout primitives; it owns dialog chrome, validation-gated navigation, lazy step templates, and standard Cancel, Back, Next, and Submit footer actions.
+- Keep the wizard presentational: it injects no domain service, calls no `HttpClient`, and uses no `rxResource`; consumers own loading, error, and retry state with `resource()` and `firstValueFrom()` through their domain services.
+- In-widget modal workflows use `ds-dialog` through the wizard; host-owned widget dialogs remain `HostCommandType.WidgetDialogOpen` under [ADR 0012](./0012-widget-dialogs.md).
+- The design system keeps generic primitives, including `DsStep.invalid` in `@design-system/navigation` for failed validation feedback; wizard orchestration stays out of `@design-system/navigation` and `@design-system/overlays` because those packages cannot depend on each other.
+
 ### Composable AG Grid toolkit
 
 - Use `<ag-grid-angular>` directly in each widget and provide composable capabilities through `@widget-kit/grid` rather than a grid wrapper or directive.
@@ -90,6 +99,9 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 - **Use `rxResource()` in remotes, chart libraries, or provider SDKs in the design system** - rejected because Module Federation does not share the internal chunks and the design system must stay product-agnostic.
 - **Use Highcharts through `highcharts-angular`, disable credits, or create a helpers-only chart API** - rejected because the toolkit owns lifecycle, theme, state, and licence control, and no Highcharts licence is held.
 - **Put chat action bars in `@design-system/ui` or add a chat package** - rejected because `ui` cannot depend on overlays, chat behaviour is composite, and generic primitives fit existing packages.
+- **Put the stepper dialog shell in `@design-system/navigation` or `@design-system/overlays`** - rejected because dependency direction forbids cross-package composition between navigation and overlays and the wizard is workbench-adjacent behavior.
+- **Let the wizard own service loading and retry** - rejected because domain services own data and widget remotes must avoid `rxResource`.
+- **Use host widget dialogs for in-widget form workflows** - rejected because these are widget-owned modal forms rather than peer widget presentations.
 - **Own markdown parsing in the design system or add `--ds-chat-*` tokens** - rejected because parsing is a renderer concern and existing semantic tokens cover chat surfaces.
 
 ## Consequences
@@ -99,6 +111,7 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 - Charts share one token-driven theme, option rules, licensing switch, date handling, and persisted state.
 - Chat primitives stay reusable while chat behaviour, markdown, and stream types stay isolated behind `ChatTransport`.
 - New `@widget-kit/*` packages require aliases, runtime registration, boundary tags, docs, and README, and shared components that need per-widget isolation must scope state deliberately.
+- Stepper dialogs share one dialog shell, validation-gating flow, lazy step template, and footer action contract across widgets while each consumer keeps its own forms, validation schema, and service calls.
 
 ## References
 
@@ -109,6 +122,7 @@ AG Grid is used directly as `ag-grid-angular` without an Enterprise dependency t
 - [chart toolkit docs](../../libs/widget-kit/chart/docs/index.md)
 - [chat widget kit](../../libs/widget-kit/chat/docs/chat.md)
 - [chat service](../../libs/chat-service/docs/chat-service.md)
+- [wizard toolkit docs](../../libs/widget-kit/wizard/docs/index.md)
 - [state-management skill](../../.agents/skills/state-management/SKILL.md)
 - [chart-manager skill](../../.agents/skills/chart-manager/SKILL.md)
 - [charts-instructions.md](../../.github/instructions/charts-instructions.md)

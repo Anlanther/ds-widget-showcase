@@ -139,6 +139,22 @@ Key paths:
 
 Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/saved-views`.
 
+## widget-kit-wizard
+
+`widget-kit-wizard` is the shared stepper dialog library in `libs/widget-kit/wizard`, packaged as `@widget-kit/wizard`.
+It provides the `WkStepperDialog` shell around `ds-dialog` and `ds-stepper`, the `WkStepperFlow` navigation and validation controller, and the `wkStepContent` step template directive.
+It is registered in `createSharedConfig()` and consumed by `grid-demo` and `chart-demo`; it is domain-agnostic and never owns service loading or `rxResource`.
+See [wizard docs](../../libs/widget-kit/wizard/docs/wizard.md) and [ADR 0004](../adr/0004-shared-widget-libraries-and-toolkits.md).
+
+Key paths:
+
+- `libs/widget-kit/wizard/src/lib/stepper-flow/` - `WkStepperFlow` and step definition types.
+- `libs/widget-kit/wizard/src/lib/stepper-dialog/` - `WkStepperDialog`, `WkStepContent`, and stories.
+- `libs/widget-kit/wizard/docs/` - wizard docs index and usage rules.
+- `tsconfig.base.json` - defines the `@widget-kit/wizard` path alias to `libs/widget-kit/wizard/src/index.ts`.
+
+Library builds use the `@nx/angular:package` executor and write output to `dist/libs/widget-kit/wizard`.
+
 ## testing-utils
 
 `testing-utils` is the generic mock widget state helper library in `libs/testing-utils`, packaged as `@testing-utils/testing-utils`.

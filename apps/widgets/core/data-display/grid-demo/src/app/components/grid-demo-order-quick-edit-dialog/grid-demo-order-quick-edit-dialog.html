@@ -1,0 +1,92 @@
+<wk-stepper-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    [description]="description()"
+    [flow]="flow"
+    [busy]="saving()"
+    [error]="saveError() ?? undefined"
+    [initialWidth]="680"
+    submitLabel="Save order"
+    (submitted)="save()"
+>
+    <ng-template wkStepContent="details">
+        <ds-stack [gap]="4">
+            <ds-select
+                data-test="grid-demo-quick-side"
+                label="Side"
+                [options]="sideOptions"
+                [formField]="form.side"
+                [error]="errorFor(form.side(), 'details')"
+            />
+            <ds-select
+                data-test="grid-demo-quick-type"
+                label="Order type"
+                [options]="typeOptions"
+                [formField]="form.type"
+                [error]="errorFor(form.type(), 'details')"
+            />
+            <ds-select
+                data-test="grid-demo-quick-status"
+                label="Status"
+                [options]="statusOptions"
+                [formField]="form.status"
+                [error]="errorFor(form.status(), 'details')"
+            />
+            <ds-input
+                data-test="grid-demo-quick-quantity"
+                label="Quantity"
+                type="number"
+                [formField]="form.quantity"
+                [error]="errorFor(form.quantity(), 'details')"
+            />
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="pricing">
+        <ds-stack [gap]="4">
+            <ds-input
+                data-test="grid-demo-quick-limit-price"
+                label="Limit price"
+                type="number"
+                [formField]="form.limitPrice"
+                [error]="errorFor(form.limitPrice(), 'pricing')"
+            />
+            @if (isMarket()) {
+            <ds-banner tone="info" icon="info" role="note">
+                Market orders do not accept a limit price.
+            </ds-banner>
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="review">
+        <ds-stack [gap]="4">
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Side">
+                    {{ summary().side }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Type">
+                    {{ summary().type }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Status">
+                    {{ summary().status }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Quantity">
+                    {{ summary().quantity }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Limit price">
+                    {{ summary().limitPrice }}
+                </ng-template>
+            </ds-definition-list>
+            @if (requiresConfirmation()) {
+            <ds-checkbox
+                data-test="grid-demo-quick-confirm"
+                label="I understand this change cannot be undone"
+                [formField]="form.confirmDestructive"
+                [error]="errorFor(form.confirmDestructive(), 'review')"
+            />
+            }
+        </ds-stack>
+    </ng-template>
+</wk-stepper-dialog>

@@ -1,0 +1,99 @@
+<ds-dialog
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    [description]="description()"
+    [size]="size()"
+    [maxWidth]="maxWidth()"
+    [initialWidth]="initialWidth()"
+    [initialHeight]="initialHeight()"
+    [resizable]="resizable()"
+    [maximizable]="maximizable()"
+    [movable]="movable()"
+    [closeOnBackdrop]="closeOnBackdrop()"
+    [closeOnEscape]="closeOnEscape()"
+    [beforeClose]="canClose"
+>
+    <ds-stack [gap]="4">
+        @if (error(); as message) {
+        <ds-banner
+            tone="danger"
+            role="alert"
+            icon="alert-triangle"
+            data-test="wkwizard-error"
+        >
+            {{ message }}
+        </ds-banner>
+        }
+
+        <ds-stepper
+            [activeIndex]="flow().activeIndex()"
+            (activeIndexChange)="onStepIndexChange($event)"
+            [orientation]="orientation()"
+            [linear]="true"
+            [ariaLabel]="stepperAriaLabel()"
+        >
+            @for (step of flow().steps(); track step.id; let i = $index) {
+            <ds-step
+                [label]="step.label"
+                [description]="step.description"
+                [optional]="step.optional ?? false"
+                [disabled]="step.disabled ?? false"
+                [completed]="flow().isCompleted(step.id)"
+                [invalid]="flow().isInvalid(step.id)"
+            >
+                @if (flow().activeIndex() === i) { @if (templateFor(step.id); as
+                template) {
+                <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="contentContext()"
+                />
+                } }
+            </ds-step>
+            }
+        </ds-stepper>
+    </ds-stack>
+
+    <ds-inline
+        dsDialogFooter
+        justify="end"
+        align="center"
+        [wrap]="true"
+        [gap]="2"
+    >
+        <ds-button
+            variant="ghost"
+            data-test="wkwizard-cancel"
+            [disabled]="busy()"
+            (clicked)="cancel()"
+        >
+            {{ cancelLabel() }}
+        </ds-button>
+        <ds-button
+            variant="secondary"
+            data-test="wkwizard-back"
+            [disabled]="busy() || flow().isFirst()"
+            (clicked)="previous()"
+        >
+            {{ backLabel() }}
+        </ds-button>
+        @if (flow().isLast()) {
+        <ds-button
+            data-test="wkwizard-submit"
+            [loading]="busy()"
+            [loadingLabel]="busyLabel()"
+            (clicked)="submit()"
+        >
+            {{ submitLabel() }}
+        </ds-button>
+        } @else {
+        <ds-button
+            data-test="wkwizard-next"
+            [disabled]="busy()"
+            (clicked)="next()"
+        >
+            {{ nextLabel() }}
+        </ds-button>
+        }
+    </ds-inline>
+</ds-dialog>

@@ -177,6 +177,7 @@ The component exposes `next()`, `previous()`, and `reset()` methods for programm
 Projected `ds-step` headers render in an ordered list inside a labelled `nav`, and default content renders in the step content area.
 Disabled steps and steps blocked by `linear` mode cannot be activated.
 Arrow keys, Home, and End move focus between activatable step headers.
+`completed` gates forward navigation in linear mode, while `invalid` only renders header feedback and `aria-invalid` so consumers can surface failed validation after an attempt.
 
 ### `ds-step`
 
@@ -186,15 +187,16 @@ Step definition and content panel used inside `ds-stepper`.
 
 - Use inside `ds-stepper` to define one step label, optional description or icon, and content panel.
 
-| Kind  | Name          | Type                | Notes                                                   |
-| ----- | ------------- | ------------------- | ------------------------------------------------------- |
-| Input | `label`       | `string` (required) | Visible step label.                                     |
-| Input | `description` | `string`            | Supporting text under the label.                        |
-| Input | `icon`        | `string`            | Icon name shown in the indicator instead of the number. |
-| Input | `optional`    | `boolean`           | Default `false`; shows an `Optional` marker.            |
-| Input | `completed`   | `boolean`           | Default `false`; marks the step completed.              |
-| Input | `disabled`    | `boolean`           | Default `false`; prevents activation.                   |
-| Input | `size`        | `DsSize`            | Inherits surrounding density when omitted.              |
+| Kind  | Name          | Type                | Notes                                                                                                            |
+| ----- | ------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Input | `label`       | `string` (required) | Visible step label.                                                                                              |
+| Input | `description` | `string`            | Supporting text under the label.                                                                                 |
+| Input | `icon`        | `string`            | Icon name shown in the indicator instead of the number.                                                          |
+| Input | `optional`    | `boolean`           | Default `false`; shows an `Optional` marker.                                                                     |
+| Input | `completed`   | `boolean`           | Default `false`; marks the step completed and gates `linear` navigation.                                         |
+| Input | `invalid`     | `boolean`           | Default `false`; shows failed validation feedback and sets `aria-invalid` without blocking navigation by itself. |
+| Input | `disabled`    | `boolean`           | Default `false`; prevents activation.                                                                            |
+| Input | `size`        | `DsSize`            | Inherits surrounding density when omitted.                                                                       |
 
 The step content is hidden unless it is the active step of its surrounding stepper.
 Outside a stepper, a step renders as active.

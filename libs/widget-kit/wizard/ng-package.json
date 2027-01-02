@@ -1,0 +1,8 @@
+{
+    "$schema": "../../../node_modules/ng-packagr/ng-package.schema.json",
+    "dest": "../../../dist/libs/widget-kit/wizard",
+    "lib": {
+        "entryFile": "src/index.ts",
+        "styleIncludePaths": ["../../design-system/styles/scss"]
+    }
+}

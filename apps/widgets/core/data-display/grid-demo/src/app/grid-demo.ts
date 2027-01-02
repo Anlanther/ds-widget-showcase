@@ -35,6 +35,7 @@ import { GridDemoServerGrid } from "./components/grid-demo-server-grid/grid-demo
 import type { GridDemoCellActionMessage } from "./models/grid-demo.model";
 import { GridDemoGridSession } from "./state/grid-demo-grid-session";
 import { GridDemoStore } from "./state/grid-demo.store";
+import { gridDemoStepDialogKindForAction } from "./utils/grid-demo-actions.utils";
 
 enableGridDevValidations();
 initializeGridEnterpriseLicense();
@@ -144,6 +145,13 @@ export class GridDemo {
     }
 
     private onCellAction(event: GridCellActionEvent<Order>): void {
+        const dialogKind = gridDemoStepDialogKindForAction(event.actionId);
+        if (dialogKind) {
+            if (event.data) {
+                this.store.openOrderStepDialog(dialogKind, event.data);
+            }
+            return;
+        }
         const reference = event.data?.reference ?? event.rowId ?? "unknown row";
         this.publishGridAction(event.actionId, reference);
     }

@@ -1,0 +1,296 @@
+@if (accountsLoading()) {
+<ds-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    description="Loading routing accounts"
+>
+    <ds-stack [gap]="3" align="center">
+        <ds-spinner />
+        <ds-banner tone="info" role="status">
+            Loading routing accounts...
+        </ds-banner>
+    </ds-stack>
+</ds-dialog>
+} @else if (accountsError(); as error) {
+<ds-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    description="Routing accounts could not be loaded"
+>
+    <ds-banner tone="danger" role="alert" icon="alert-triangle">
+        {{ error }}
+        <ds-button
+            dsBannerAction
+            size="sm"
+            variant="secondary"
+            data-test="grid-demo-routing-accounts-retry"
+            (clicked)="retryAccounts()"
+        >
+            Retry
+        </ds-button>
+    </ds-banner>
+</ds-dialog>
+} @else {
+<wk-stepper-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    description="Route the order through an account, venue, and schedule."
+    [flow]="flow"
+    [busy]="saving()"
+    [error]="saveError() ?? undefined"
+    [initialWidth]="780"
+    submitLabel="Submit routing"
+    (submitted)="save()"
+>
+    <ng-template wkStepContent="account">
+        <ds-stack [gap]="4">
+            <ds-select
+                data-test="grid-demo-routing-account"
+                label="Account"
+                [options]="accountOptions()"
+                [value]="accountId()"
+                (valueChange)="onAccountChange($event)"
+            />
+            @if (selectedAccount(); as account) {
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Account">
+                    {{ account.label }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Currency">
+                    {{ account.currency }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Buying power">
+                    {{ account.buyingPower }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Maximum order value">
+                    {{ account.maxOrderValue }}
+                </ng-template>
+            </ds-definition-list>
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="venue">
+        <ds-stack [gap]="4">
+            @if (profileLoading()) {
+            <ds-stack [gap]="2" align="center">
+                <ds-spinner />
+                <ds-banner tone="info" role="status">
+                    Loading routing profile...
+                </ds-banner>
+            </ds-stack>
+            } @else if (profileError(); as error) {
+            <ds-banner tone="danger" role="alert" icon="alert-triangle">
+                {{ error }}
+                <ds-button
+                    dsBannerAction
+                    size="sm"
+                    variant="secondary"
+                    data-test="grid-demo-routing-profile-retry"
+                    (clicked)="retryProfile()"
+                >
+                    Retry
+                </ds-button>
+            </ds-banner>
+            } @else {
+            <ds-select
+                data-test="grid-demo-routing-venue"
+                label="Venue"
+                [options]="venueOptions()"
+                [value]="venueId()"
+                (valueChange)="onVenueChange($event)"
+            />
+            @if (capabilitiesLoading()) {
+            <ds-stack [gap]="2" align="center">
+                <ds-spinner />
+                <ds-banner tone="info" role="status">
+                    Loading venue capabilities...
+                </ds-banner>
+            </ds-stack>
+            } @else if (capabilitiesError(); as error) {
+            <ds-banner tone="danger" role="alert" icon="alert-triangle">
+                {{ error }}
+                <ds-button
+                    dsBannerAction
+                    size="sm"
+                    variant="secondary"
+                    data-test="grid-demo-routing-capabilities-retry"
+                    (clicked)="retryCapabilities()"
+                >
+                    Retry
+                </ds-button>
+            </ds-banner>
+            } @else if (capabilities(); as caps) {
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Order types">
+                    {{ caps.supportedOrderTypes.join(", ") }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Cut-off">
+                    {{ caps.cutOffTime }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Quantity limits">
+                    {{ caps.minQuantity }} to {{ caps.maxQuantity }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Fee">
+                    {{ caps.feeBps }} bps
+                </ng-template>
+                <ng-template dsDefinitionItem label="Settlement">
+                    {{ caps.settlementDays }} day(s)
+                </ng-template>
+            </ds-definition-list>
+            @if (requiresOverride()) {
+            <ds-banner tone="warning" role="status" icon="alert-triangle">
+                This venue does not support {{ order().type }} orders.
+            </ds-banner>
+            <ds-checkbox
+                data-test="grid-demo-routing-override"
+                label="Override unsupported order type"
+                [formField]="form.overrideOrderType"
+                [error]="errorFor(form.overrideOrderType(), 'venue')"
+            />
+            } @if (order().type === "market") {
+            <ds-banner tone="info" role="note" icon="info">
+                Market orders route without a limit price.
+            </ds-banner>
+            }
+            <ds-input
+                data-test="grid-demo-routing-quantity"
+                label="Quantity"
+                type="number"
+                [hint]="
+                    maxTradableQuantity() !== null
+                        ? 'Maximum tradable quantity: ' + maxTradableQuantity()
+                        : undefined
+                "
+                [formField]="form.quantity"
+                [error]="errorFor(form.quantity(), 'venue')"
+            />
+            <ds-input
+                data-test="grid-demo-routing-limit-price"
+                label="Limit price"
+                type="number"
+                [formField]="form.limitPrice"
+                [error]="errorFor(form.limitPrice(), 'venue')"
+            />
+            } }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="schedule">
+        <ds-stack [gap]="4">
+            @if (capabilities(); as caps) { @if (caps.supportsScheduled) {
+            <ds-toggle
+                data-test="grid-demo-routing-scheduled-toggle"
+                label="Schedule execution"
+                description="Route the order at a future date and time."
+                [formField]="form.scheduledEnabled"
+            />
+            @if (formModel().scheduledEnabled) {
+            <ds-datepicker
+                data-test="grid-demo-routing-scheduled-date"
+                label="Schedule date"
+                [clearable]="true"
+                [formField]="form.scheduledDate"
+                [error]="errorFor(form.scheduledDate(), 'schedule')"
+            />
+            <ds-timepicker
+                data-test="grid-demo-routing-scheduled-time"
+                label="Schedule time"
+                [clearable]="true"
+                [formField]="form.scheduledTime"
+                [error]="errorFor(form.scheduledTime(), 'schedule')"
+            />
+            } } @else {
+            <ds-banner tone="info" role="note" icon="info">
+                {{ caps.venueName }} executes immediately and does not support
+                scheduling.
+            </ds-banner>
+            } @if (caps.requiresSettlementDate) {
+            <ds-datepicker
+                data-test="grid-demo-routing-settlement-date"
+                label="Settlement date"
+                [clearable]="false"
+                [formField]="form.settlementDate"
+                [error]="errorFor(form.settlementDate(), 'schedule')"
+            />
+            } @else {
+            <ds-banner tone="info" role="note" icon="info">
+                This venue does not require a settlement date.
+            </ds-banner>
+            } }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="review">
+        <ds-stack [gap]="4">
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Account">
+                    {{ summary().account }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Venue">
+                    {{ summary().venue }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Quantity">
+                    {{ summary().quantity }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Limit price">
+                    {{ summary().limitPrice }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Schedule">
+                    {{ summary().schedule }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Settlement">
+                    {{ summary().settlement }}
+                </ng-template>
+            </ds-definition-list>
+
+            @if (previewLoading()) {
+            <ds-stack [gap]="2" align="center">
+                <ds-spinner />
+                <ds-banner tone="info" role="status">
+                    Calculating routing preview...
+                </ds-banner>
+            </ds-stack>
+            } @else if (previewError(); as error) {
+            <ds-banner tone="danger" role="alert" icon="alert-triangle">
+                {{ error }}
+                <ds-button
+                    dsBannerAction
+                    size="sm"
+                    variant="secondary"
+                    data-test="grid-demo-routing-preview-retry"
+                    (clicked)="retryPreview()"
+                >
+                    Retry
+                </ds-button>
+            </ds-banner>
+            } @else if (preview(); as result) { @for (warning of
+            result.warnings; track warning) {
+            <ds-banner
+                tone="warning"
+                role="status"
+                icon="alert-triangle"
+                data-test="grid-demo-routing-warning"
+            >
+                {{ warning }}
+            </ds-banner>
+            }
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Estimated notional">
+                    {{ result.estimatedNotional }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Estimated fee">
+                    {{ result.estimatedFee }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Max tradable quantity">
+                    {{ result.maxTradableQuantity }}
+                </ng-template>
+            </ds-definition-list>
+            }
+        </ds-stack>
+    </ng-template>
+</wk-stepper-dialog>
+}

@@ -64,6 +64,7 @@ export class DsDialog {
     private readonly fallbackId = `ds-dialog-${++nextDialogId}`;
     private readonly metrics = new DsDialogMetrics(inject(DOCUMENT));
     private overlayRef: DsOverlayRef | null = null;
+    private destroyed = false;
 
     /** Open state; supports two-way binding. */
     readonly open = model<boolean>(false);
@@ -241,6 +242,7 @@ export class DsDialog {
         });
 
         inject(DestroyRef).onDestroy(() => {
+            this.destroyed = true;
             this.metrics.detach();
             this.overlayRef?.close("programmatic");
             this.overlayRef = null;
@@ -287,6 +289,9 @@ export class DsDialog {
                     return;
                 }
                 this.overlayRef = null;
+                if (this.destroyed) {
+                    return;
+                }
                 this.interaction.cancelResize();
                 this.interaction.cancelMove();
                 this.metrics.detach();

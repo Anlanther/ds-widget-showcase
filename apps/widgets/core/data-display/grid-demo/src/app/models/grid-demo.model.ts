@@ -1,12 +1,7 @@
-import type { OrderStatus } from "@core-demo-service/core-demo-service";
+import type { Order, OrderStatus } from "@core-demo-service/core-demo-service";
 
 export type GridDemoMode =
-    | "editable"
-    | "server"
-    | "finance"
-    | "hr"
-    | "inventory"
-    | "performance";
+    "editable" | "server" | "finance" | "hr" | "inventory" | "performance";
 
 export type GridDemoBulkColumn = "status" | "quantity";
 
@@ -24,4 +19,11 @@ export interface GridDemoBulkEditResolution {
 export interface GridDemoCellActionMessage {
     readonly actionId: string;
     readonly reference: string;
+}
+
+export type GridDemoStepDialogKind = "quickEdit" | "configure" | "route";
+
+export interface GridDemoStepDialogState {
+    readonly kind: GridDemoStepDialogKind;
+    readonly order: Order;
 }

@@ -175,6 +175,23 @@
                 "npx nx run widgets-core-filter:e2e"
             ],
             "consumerSuites": ["tests/widgets/widget-state.spec.ts"]
+        },
+        {
+            "package": "@widget-kit/wizard",
+            "path": "libs/widget-kit/wizard",
+            "maintainers": ["team-core"],
+            "reviewers": ["team-core"],
+            "supportedConsumers": ["showcase-examples"],
+            "compatibilityWindow": "Two minor releases",
+            "consumerValidation": [
+                "npx nx run-many -t lint,build -p widget-kit-wizard,core-demo-service,widgets-grid-demo,widgets-chart-demo,showcase --skip-nx-cache",
+                "npx nx run widgets-grid-demo:e2e",
+                "npx nx run widgets-chart-demo:e2e"
+            ],
+            "consumerSuites": [
+                "tests/widgets/grid-demo.spec.ts",
+                "tests/widgets/chart-demo.spec.ts"
+            ]
         }
     ]
 }

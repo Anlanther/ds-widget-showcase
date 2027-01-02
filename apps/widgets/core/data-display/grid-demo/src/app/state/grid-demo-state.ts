@@ -13,7 +13,7 @@ import {
 import {
     GRID_DEMO_COLUMN_IDS,
     GRID_DEMO_EDITABLE_GRID_ID,
-    GRID_DEMO_ORDER_COLUMN_SPECS,
+    GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS,
     GRID_DEMO_SERVER_GRID_ID,
 } from "../constants/grid-demo.constants";
 
@@ -40,7 +40,10 @@ export function initialEditableColumnSpecs(
     key: string,
 ): readonly GridColumnSpec<Order>[] {
     const snapshot = widgetStateService.stateFor(key);
-    return restoreGridColumnSpecs(GRID_DEMO_ORDER_COLUMN_SPECS, snapshot);
+    return restoreGridColumnSpecs(
+        GRID_DEMO_EDITABLE_ORDER_COLUMN_SPECS,
+        snapshot,
+    );
 }
 
 export function initialGridState(

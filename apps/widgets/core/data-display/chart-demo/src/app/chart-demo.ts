@@ -1,4 +1,6 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
+import { DateService } from "@date-service/date-service";
+import type { ChartReportRecord } from "@core-demo-service/core-demo-service";
 import {
     DsSelect,
     type DsSelectOption,
@@ -15,6 +17,7 @@ import { widgetHostIdentity, widgetStateKey } from "@shared-state/shared-state";
 import type { WidgetHostInputs } from "@shared-state/shared-state";
 import { WidgetContent } from "@widget-frame/widget-frame";
 import { chartStateKey } from "@widget-kit/chart";
+import { ChartDemoScheduleReportDialog } from "./components/chart-demo-schedule-report-dialog/chart-demo-schedule-report-dialog";
 import { ChartDemoView } from "./components/chart-demo-view/chart-demo-view";
 import {
     CHART_DEMO_CHART_IDS,
@@ -31,7 +34,15 @@ import { ChartDemoStore } from "./state/chart-demo.store";
 
 @Component({
     selector: "app-chart-demo",
-    imports: [WidgetContent, DsBanner, DsBannerAction, DsButton, DsSelect, ChartDemoView],
+    imports: [
+        WidgetContent,
+        DsBanner,
+        DsBannerAction,
+        DsButton,
+        DsSelect,
+        ChartDemoScheduleReportDialog,
+        ChartDemoView,
+    ],
     providers: [ChartDemoStore],
     templateUrl: "./chart-demo.html",
     styleUrl: "./chart-demo.scss",
@@ -49,6 +60,12 @@ export class ChartDemo {
         null,
         { debugName: "chartDemo.selectedPoint" },
     );
+    protected readonly reportOpen = signal(false, {
+        debugName: "chartDemo.reportOpen",
+    });
+    protected readonly reportMessage = signal<string | null>(null, {
+        debugName: "chartDemo.reportMessage",
+    });
     protected readonly modes = CHART_DEMO_MODES;
     protected readonly modeOptions: readonly DsSelectOption[] =
         CHART_DEMO_MODES.map((mode) => ({
@@ -64,7 +81,18 @@ export class ChartDemo {
         () => chartDemoContextLabel(this.dialogContext()),
         { debugName: "chartDemo.contextLabel" },
     );
-    protected readonly chartKeys = computed<Readonly<Record<ChartDemoMode, string>>>(
+    protected readonly quoteSymbols = computed<readonly string[]>(
+        () => {
+            const symbols = this.store
+                .data()
+                .quotes.map((quote) => quote.symbol);
+            return [...new Set(symbols)];
+        },
+        { debugName: "chartDemo.quoteSymbols" },
+    );
+    protected readonly chartKeys = computed<
+        Readonly<Record<ChartDemoMode, string>>
+    >(
         () => {
             const host = this.host();
             const parts = {
@@ -103,6 +131,17 @@ export class ChartDemo {
             return;
         }
         this.store.setMode(value as ChartDemoMode);
+    }
+
+    protected onReportSaved(record: ChartReportRecord): void {
+        this.reportOpen.set(false);
+        const nextRun = DateService.format(
+            record.nextRunAt,
+            "dd MMM yyyy HH:mm",
+        );
+        const message = `Report "${record.name}" scheduled for ${nextRun}`;
+        this.reportMessage.set(message);
+        this.host().onAction({ type: "notify", message });
     }
 
     protected onPointSelected(selection: ChartDemoPointSelection): void {

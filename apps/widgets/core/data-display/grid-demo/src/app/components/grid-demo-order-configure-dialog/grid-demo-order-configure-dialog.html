@@ -1,0 +1,204 @@
+@if (loading()) {
+<ds-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    description="Loading order configuration"
+>
+    <ds-stack [gap]="3" align="center">
+        <ds-spinner />
+        <ds-banner tone="info" role="status">
+            Loading order configuration...
+        </ds-banner>
+    </ds-stack>
+</ds-dialog>
+} @else if (loadError(); as error) {
+<ds-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    description="Order configuration could not be loaded"
+>
+    <ds-banner tone="danger" role="alert" icon="alert-triangle">
+        {{ error }}
+        <ds-button
+            dsBannerAction
+            size="sm"
+            variant="secondary"
+            data-test="grid-demo-configure-retry"
+            (clicked)="retry()"
+        >
+            Retry
+        </ds-button>
+    </ds-banner>
+</ds-dialog>
+} @else {
+<wk-stepper-dialog
+    [open]="true"
+    (openChange)="onOpenChange($event)"
+    [heading]="heading()"
+    description="Configure scheduling, allocation, and approval rules."
+    [flow]="flow"
+    [busy]="saving()"
+    [error]="saveError() ?? undefined"
+    [initialWidth]="760"
+    submitLabel="Save configuration"
+    (submitted)="save()"
+>
+    <ng-template wkStepContent="schedule">
+        <ds-stack [gap]="4">
+            <ds-radio-group
+                data-test="grid-demo-configure-mode"
+                label="Execution mode"
+                [options]="executionModeOptions"
+                [formField]="form.scheduleMode"
+                [error]="errorFor(form.scheduleMode(), 'schedule')"
+            />
+            @if (isScheduled()) {
+            <ds-datepicker
+                data-test="grid-demo-configure-start-date"
+                label="Start date"
+                [clearable]="true"
+                [formField]="form.startDate"
+                [error]="errorFor(form.startDate(), 'schedule')"
+            />
+            <ds-timepicker
+                data-test="grid-demo-configure-start-time"
+                label="Start time"
+                [clearable]="true"
+                [formField]="form.startTime"
+                [error]="errorFor(form.startTime(), 'schedule')"
+            />
+            } @if (isRecurring()) {
+            <ds-select
+                data-test="grid-demo-configure-frequency"
+                label="Frequency"
+                [options]="frequencyOptions"
+                [formField]="form.frequency"
+                [error]="errorFor(form.frequency(), 'schedule')"
+            />
+            <ds-input
+                data-test="grid-demo-configure-interval"
+                label="Interval"
+                type="number"
+                [formField]="form.interval"
+                [error]="errorFor(form.interval(), 'schedule')"
+            />
+            <ds-calendar
+                data-test="grid-demo-configure-active-range"
+                mode="range"
+                ariaLabel="Active period range"
+                [clearable]="true"
+                [value]="activeRange()"
+                (valueChange)="onActiveRangeChange($event)"
+                [invalid]="activeRangeError() !== undefined"
+            />
+            @if (isAttempted("schedule") && activeRangeError(); as rangeError) {
+            <ds-banner
+                tone="danger"
+                role="alert"
+                data-test="grid-demo-configure-range-error"
+            >
+                {{ rangeError }}
+            </ds-banner>
+            } }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="allocation">
+        <ds-stack [gap]="4">
+            <ds-toggle
+                data-test="grid-demo-configure-split"
+                label="Split across targets"
+                description="Allocate the order across a target hierarchy."
+                [formField]="form.splitEnabled"
+            />
+            @if (splitEnabled()) {
+            <ds-tree
+                data-test="grid-demo-configure-tree"
+                ariaLabel="Allocation targets"
+                [nodes]="treeNodes()"
+                (nodesChange)="onTreeNodesChange($event)"
+                [selectedId]="treeSelectedId()"
+                (selectedIdChange)="onTreeSelectionChange($event)"
+                [expandedIds]="treeExpandedIds()"
+                (expandedIdsChange)="onTreeExpandedChange($event)"
+                [draggable]="true"
+                [creatable]="true"
+                [editable]="true"
+                [deletable]="true"
+                [itemFactory]="treeItemFactory"
+                [maxHeight]="treeMaxHeight"
+            />
+            @if (isAttempted("allocation") && treeError(); as treeMessage) {
+            <ds-banner
+                tone="danger"
+                role="alert"
+                data-test="grid-demo-configure-tree-error"
+            >
+                {{ treeMessage }}
+            </ds-banner>
+            } } @else {
+            <ds-select
+                data-test="grid-demo-configure-account"
+                label="Account"
+                [options]="accountOptions()"
+                [formField]="form.accountId"
+                [error]="errorFor(form.accountId(), 'allocation')"
+            />
+            }
+
+            <ds-toggle
+                data-test="grid-demo-configure-approval"
+                label="Requires approval"
+                description="Route the configuration through an approver."
+                [formField]="form.requiresApproval"
+            />
+            @if (requiresApproval()) {
+            <ds-autocomplete
+                data-test="grid-demo-configure-approver"
+                label="Approver"
+                placeholder="Search approvers"
+                [options]="approverOptions()"
+                [value]="model().approverId"
+                (valueChange)="onApproverChange($event)"
+                [error]="
+                    isAttempted('allocation') ? approverError() : undefined
+                "
+            />
+            <ds-slider
+                data-test="grid-demo-configure-risk"
+                label="Risk threshold"
+                [showValue]="true"
+                [value]="model().riskThreshold"
+                (valueChange)="onRiskThresholdChange($event)"
+            />
+            }
+        </ds-stack>
+    </ng-template>
+
+    <ng-template wkStepContent="review">
+        <ds-stack [gap]="4">
+            <ds-definition-list>
+                <ng-template dsDefinitionItem label="Schedule">
+                    {{ summary().schedule }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Allocation">
+                    {{ summary().allocation }}
+                </ng-template>
+                <ng-template dsDefinitionItem label="Approval">
+                    {{ summary().approval }}
+                </ng-template>
+            </ds-definition-list>
+            @if (needsAcknowledgement()) {
+            <ds-checkbox
+                data-test="grid-demo-configure-acknowledge"
+                label="I acknowledge this schedule or approval configuration"
+                [formField]="form.acknowledge"
+                [error]="errorFor(form.acknowledge(), 'review')"
+            />
+            }
+        </ds-stack>
+    </ng-template>
+</wk-stepper-dialog>
+}

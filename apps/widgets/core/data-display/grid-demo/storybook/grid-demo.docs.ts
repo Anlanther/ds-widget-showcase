@@ -50,6 +50,71 @@ export const DESIGN_SYSTEM_COMPONENTS: readonly DesignSystemComponentDoc[] = [
         selector: "ds-select",
     },
     {
+        packageName: "@design-system/forms",
+        className: "DsAutocomplete",
+        selector: "ds-autocomplete",
+    },
+    {
+        packageName: "@design-system/forms",
+        className: "DsRadioGroup",
+        selector: "ds-radio-group",
+    },
+    {
+        packageName: "@design-system/forms",
+        className: "DsSlider",
+        selector: "ds-slider",
+    },
+    {
+        packageName: "@design-system/forms",
+        className: "DsToggle",
+        selector: "ds-toggle",
+    },
+    {
+        packageName: "@design-system/layout",
+        className: "DsStack",
+        selector: "ds-stack",
+    },
+    {
+        packageName: "@design-system/overlays",
+        className: "DsDialog",
+        selector: "ds-dialog",
+    },
+    {
+        packageName: "@design-system/pickers",
+        className: "DsCalendar",
+        selector: "ds-calendar",
+    },
+    {
+        packageName: "@design-system/pickers",
+        className: "DsDatepicker",
+        selector: "ds-datepicker",
+    },
+    {
+        packageName: "@design-system/pickers",
+        className: "DsTimepicker",
+        selector: "ds-timepicker",
+    },
+    {
+        packageName: "@design-system/tree",
+        className: "DsTree",
+        selector: "ds-tree",
+    },
+    {
+        packageName: "@design-system/ui",
+        className: "DsDefinitionList",
+        selector: "ds-definition-list",
+    },
+    {
+        packageName: "@design-system/ui",
+        className: "DsDefinitionItem",
+        selector: "[dsDefinitionItem]",
+    },
+    {
+        packageName: "@design-system/ui",
+        className: "DsSpinner",
+        selector: "ds-spinner",
+    },
+    {
         packageName: "@design-system/data",
         className: "DsPaginator",
         selector: "ds-paginator",
@@ -78,6 +143,36 @@ export const CUSTOM_COMPONENTS: readonly CustomComponentDoc[] = [
         path: "apps/widgets/core/data-display/grid-demo/src/app/components/grid-demo-editable-grid/grid-demo-editable-grid.ts",
         purpose:
             "Editable client-side grid presentation with edit bar, banners, pagination, and AG Grid bindings.",
+    },
+    {
+        name: "GridDemoOrderQuickEditDialog",
+        path: "apps/widgets/core/data-display/grid-demo/src/app/components/grid-demo-order-quick-edit-dialog/grid-demo-order-quick-edit-dialog.ts",
+        purpose:
+            "Stepper dialog for stateless order quick edits with conditional pricing and review validation.",
+    },
+    {
+        name: "GridDemoOrderConfigureDialog",
+        path: "apps/widgets/core/data-display/grid-demo/src/app/components/grid-demo-order-configure-dialog/grid-demo-order-configure-dialog.ts",
+        purpose:
+            "Stepper dialog for order schedule, allocation tree, and approval configuration.",
+    },
+    {
+        name: "GridDemoOrderRoutingDialog",
+        path: "apps/widgets/core/data-display/grid-demo/src/app/components/grid-demo-order-routing-dialog/grid-demo-order-routing-dialog.ts",
+        purpose:
+            "Stepper dialog for account, venue, schedule, and preview-driven order routing.",
+    },
+    {
+        name: "WkStepperDialog",
+        path: "libs/widget-kit/wizard/src/lib/stepper-dialog/wk-stepper-dialog.ts",
+        purpose:
+            "Shared stepper dialog shell with validation-gated navigation and footer actions.",
+    },
+    {
+        name: "WkStepperFlow",
+        path: "libs/widget-kit/wizard/src/lib/stepper-flow/wk-stepper-flow.ts",
+        purpose:
+            "Shared signal-based stepper navigation and validation controller.",
     },
     {
         name: "GridDemoServerGrid",

@@ -28,7 +28,7 @@ const meta: Meta<StepperStoryArgs> = {
 ### How to use
 
 - On \`ds-stepper\`, set two-way \`activeIndex\`, \`orientation\`, \`linear\`, \`showConnector\`, and \`ariaLabel\`; call \`next()\`, \`previous()\`, or \`reset()\` programmatically and listen to \`stepChange\`.
-- Project \`ds-step\` children with \`label\`, optional \`description\`, \`icon\`, \`optional\`, \`completed\`, and \`disabled\`.
+- Project \`ds-step\` children with \`label\`, optional \`description\`, \`icon\`, \`optional\`, \`completed\`, \`invalid\`, and \`disabled\`; bind \`completed\` to validity for linear gating and bind \`invalid\` to show failed validation feedback after an attempt.
 - Leave \`size\` unset to inherit the surrounding density, or set \`sm\`, \`md\`, or \`lg\` for a local override.
 
 ### Related
@@ -44,7 +44,10 @@ const meta: Meta<StepperStoryArgs> = {
         showConnector: true,
     },
     argTypes: {
-        orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
+        orientation: {
+            control: "inline-radio",
+            options: ["horizontal", "vertical"],
+        },
         size: {
             control: "select",
             options: ["inherit", "sm", "md", "lg"],
@@ -90,4 +93,31 @@ export const Vertical: Story = {
 
 export const Linear: Story = {
     args: { linear: true },
+};
+
+export const InvalidStep: Story = {
+    render: (args) => ({
+        props: { ...args },
+        moduleMetadata: { imports: [DsStepper, DsStep] },
+        template: `
+            <ds-stepper
+                [(activeIndex)]="activeIndex"
+                [orientation]="orientation"
+                [linear]="linear"
+                [showConnector]="showConnector"
+                [size]="size"
+            >
+                <ds-step label="Account" description="Basic details" [completed]="true">
+                    <p style="margin: 0;">Account details and verification.</p>
+                </ds-step>
+                <ds-step label="Workspace" description="Team setup" [invalid]="true">
+                    <p style="margin: 0;">Workspace name is required before continuing.</p>
+                </ds-step>
+                <ds-step label="Billing" description="Payment method" [optional]="true">
+                    <p style="margin: 0;">Add a payment method or continue on the free plan.</p>
+                </ds-step>
+            </ds-stepper>
+        `,
+    }),
+    args: { activeIndex: 1 },
 };
